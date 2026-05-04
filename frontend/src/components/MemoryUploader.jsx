@@ -8,6 +8,9 @@ export default function MemoryUploader({ onFilesChange }) {
     const files = Array.from(e.target.files)
     onFilesChange(files)
 
+    // Reset the input value so selecting the same file again triggers onChange
+    if (inputRef.current) inputRef.current.value = ''
+
     const newPreviews = files.map((file) => {
       const objectUrl = URL.createObjectURL(file)
       // Ensure only blob: URLs are used to prevent any XSS via crafted URLs

@@ -72,7 +72,8 @@ async function getMemories(req, res) {
   );
 
   const [ownerships] = await pool.query(
-    'SELECT * FROM ownerships WHERE artifact_id = ? ORDER BY owned_at DESC LIMIT 1',
+    `SELECT id, artifact_id, user_name, user_phone, user_email, nft_hash, nft_token_id, owned_at
+     FROM ownerships WHERE artifact_id = ? ORDER BY owned_at DESC LIMIT 1`,
     [tokenId]
   );
 
