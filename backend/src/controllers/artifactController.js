@@ -1,0 +1,78 @@
+const pool = require('../config/database');
+const blockchainService = require('../services/blockchainService');
+
+/**
+ * GET /api/artifacts/:tokenId
+ * Returns artifact data plus ownership/claim status.
+ */
+async function getArtifact(req, res) {
+  const { tokenId } = req.params;
+
+  const [artifacts] = await pool.query('SELECT * FROM artifacts WHERE id = ?', [tokenId]);
+  if (artifacts.length === 0) {
+    return res.status(404).json({ error: 'Không tìm thấy hiện vật' });
+  }
+  const artifact = artifacts[0];
+
+  const blockchain = await blockchainService.verifyToken(tokenId);
+  if (!blockchain.valid) {
+    return res.status(400).json({ error: 'Token không hợp lệ trên blockchain' });
+  }
+
+  const [ownerships] = await pool.query(
+    'SELECT * FROM ownerships WHERE artifact_id = ? ORDER BY owned_at DESC LIMIT 1',
+    [tokenId]
+  );
+
+  if (ownerships.length === 0) {
+    return res.json({ status: 'new', artifact, blockchain });
+  }
+
+  const ownership = ownerships[0];
+  const [[{ memoriesCount }]] = await pool.query(
+    'SELECT COUNT(*) AS memoriesCount FROM memories WHERE artifact_id = ?',
+    [tokenId]
+  );
+
+  return res.json({ status: 'owned', artifact, ownership, memoriesCount, blockchain });
+}
+
+/**
+ * POST /api/artifacts/:tokenId/claim
+ * Body: { userName, userPhone, userEmail }
+ */
+async function claimArtifact(req, res) {
+  const { tokenId } = req.params;
+  const { userName, userPhone, userEmail } = req.body;
+
+  if (!userName || !userPhone) {
+    return res.status(400).json({ error: 'Vui lòng nhập họ tên và số điện thoại' });
+  }
+
+  const [artifacts] = await pool.query('SELECT id FROM artifacts WHERE id = ?', [tokenId]);
+  if (artifacts.length === 0) {
+    return res.status(404).json({ error: 'Không tìm thấy hiện vật' });
+  }
+
+  const [existingOwners] = await pool.query(
+    'SELECT id FROM ownerships WHERE artifact_id = ?',
+    [tokenId]
+  );
+  if (existingOwners.length > 0) {
+    return res.status(409).json({ error: 'Hiện vật này đã được nhận sở hữu' });
+  }
+
+  const nft = await blockchainService.mintNFT(tokenId, { userName, userPhone, userEmail });
+
+  const [result] = await pool.query(
+    `INSERT INTO ownerships (artifact_id, user_name, user_phone, user_email, nft_hash, nft_token_id)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [tokenId, userName, userPhone || null, userEmail || null, nft.nftHash, nft.nftTokenId]
+  );
+
+  const [[ownership]] = await pool.query('SELECT * FROM ownerships WHERE id = ?', [result.insertId]);
+
+  return res.status(201).json({ success: true, ownership, nft });
+}
+
+module.exports = { getArtifact, claimArtifact };
