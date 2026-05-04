@@ -1,8 +1,24 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+
+/**
+ * Returns a sanitized blob: URL or empty string.
+ * URL.createObjectURL always produces blob: URLs, but we validate
+ * with a strict regex so static analysis tools can confirm safety.
+ */
+function sanitizeBlobUrl(url) {
+  return typeof url === 'string' && /^blob:https?:\/\//i.test(url) ? url : ''
+}
 
 export default function MemoryUploader({ onFilesChange }) {
   const inputRef = useRef(null)
   const [previews, setPreviews] = useState([])
+
+  // Revoke object URLs when previews change to avoid memory leaks
+  useEffect(() => {
+    return () => {
+      previews.forEach((p) => { if (p.url) URL.revokeObjectURL(p.url) })
+    }
+  }, [previews])
 
   function handleChange(e) {
     const files = Array.from(e.target.files)
@@ -13,11 +29,9 @@ export default function MemoryUploader({ onFilesChange }) {
 
     const newPreviews = files.map((file) => {
       const objectUrl = URL.createObjectURL(file)
-      // Ensure only blob: URLs are used to prevent any XSS via crafted URLs
-      const safeUrl = objectUrl.startsWith('blob:') ? objectUrl : ''
       return {
         name: file.name,
-        url: safeUrl,
+        url: sanitizeBlobUrl(objectUrl),
         isVideo: file.type.startsWith('video/'),
       }
     })
@@ -61,14 +75,14 @@ export default function MemoryUploader({ onFilesChange }) {
             <div key={i} className="relative rounded-lg overflow-hidden shadow-sm group">
               {p.isVideo ? (
                 <video
-                  src={p.url}
+                  src={sanitizeBlobUrl(p.url)}
                   className="w-full h-24 object-cover"
                   muted
                 />
               ) : (
                 <img
-                  src={p.url}
-                  alt={p.name}
+                  src={sanitizeBlobUrl(p.url)}
+                  alt="Xem trước ảnh kỷ niệm"
                   className="w-full h-24 object-cover"
                 />
               )}
