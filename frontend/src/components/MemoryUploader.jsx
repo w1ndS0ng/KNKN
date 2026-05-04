@@ -8,11 +8,16 @@ export default function MemoryUploader({ onFilesChange }) {
     const files = Array.from(e.target.files)
     onFilesChange(files)
 
-    const newPreviews = files.map((file) => ({
-      name: file.name,
-      url: URL.createObjectURL(file),
-      isVideo: file.type.startsWith('video/'),
-    }))
+    const newPreviews = files.map((file) => {
+      const objectUrl = URL.createObjectURL(file)
+      // Ensure only blob: URLs are used to prevent any XSS via crafted URLs
+      const safeUrl = objectUrl.startsWith('blob:') ? objectUrl : ''
+      return {
+        name: file.name,
+        url: safeUrl,
+        isVideo: file.type.startsWith('video/'),
+      }
+    })
     setPreviews(newPreviews)
   }
 

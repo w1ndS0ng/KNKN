@@ -3,6 +3,7 @@ require('express-async-errors');
 
 const express = require('express');
 const cors = require('cors');
+const rateLimit = require('express-rate-limit');
 const path = require('path');
 const fs = require('fs');
 
@@ -24,12 +25,29 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Rate limiting
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Quá nhiều yêu cầu, vui lòng thử lại sau.' },
+});
+
+const uploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Quá nhiều lần tải lên, vui lòng thử lại sau.' },
+});
+
 // Serve uploaded files as static assets
 app.use('/uploads', express.static(uploadDir));
 
 // API Routes
-app.use('/api/artifacts', artifactRoutes);
-app.use('/api/memories', memoryRoutes);
+app.use('/api/artifacts', apiLimiter, artifactRoutes);
+app.use('/api/memories', uploadLimiter, memoryRoutes);
 
 // Health check
 app.get('/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
