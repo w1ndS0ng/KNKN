@@ -1,0 +1,7 @@
+
+# KNKN additions
+backend/uploads/*
+!backend/uploads/.gitkeep
+node_modules/
+.env
+dist/

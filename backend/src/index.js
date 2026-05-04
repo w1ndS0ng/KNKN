@@ -1,0 +1,80 @@
+require('dotenv').config();
+require('express-async-errors');
+
+const express = require('express');
+const cors = require('cors');
+const rateLimit = require('express-rate-limit');
+const path = require('path');
+const fs = require('fs');
+
+const artifactRoutes = require('./routes/artifactRoutes');
+const memoryRoutes = require('./routes/memoryRoutes');
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+// Ensure uploads directory exists
+const uploadDir = path.resolve(process.env.UPLOAD_DIR || './uploads');
+fs.mkdirSync(uploadDir, { recursive: true });
+
+// Middleware
+app.use(cors({
+  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  credentials: true,
+}));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Rate limiting
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Quá nhiều yêu cầu, vui lòng thử lại sau.' },
+});
+
+const uploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Quá nhiều lần tải lên, vui lòng thử lại sau.' },
+});
+
+// Serve uploaded files as static assets
+app.use('/uploads', express.static(uploadDir));
+
+// API Routes
+app.use('/api/artifacts', apiLimiter, artifactRoutes);
+app.use('/api/memories', uploadLimiter, memoryRoutes);
+
+// Health check
+app.get('/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
+
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({ error: 'Endpoint không tồn tại' });
+});
+
+// Global error handler
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error('[ERROR]', err.message, err.stack);
+
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({ error: 'File quá lớn. Giới hạn 50MB mỗi file.' });
+  }
+  if (err.message && err.message.includes('Chỉ chấp nhận')) {
+    return res.status(415).json({ error: err.message });
+  }
+
+  const status = err.status || err.statusCode || 500;
+  res.status(status).json({ error: err.message || 'Lỗi máy chủ nội bộ' });
+});
+
+app.listen(PORT, () => {
+  console.log(`KNKN Backend running on http://localhost:${PORT}`);
+});
+
+module.exports = app;
