@@ -1,24 +1,24 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 
 /**
- * Returns a sanitized blob: URL or empty string.
- * URL.createObjectURL always produces blob: URLs, but we validate
- * with a strict regex so static analysis tools can confirm safety.
+ * Returns a validated blob: URL or empty string.
+ * Uses the URL constructor to parse and normalise the URL, then checks the
+ * protocol so only browser-generated blob: URLs reach the DOM.
  */
 function sanitizeBlobUrl(url) {
-  return typeof url === 'string' && /^blob:https?:\/\//i.test(url) ? url : ''
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === 'blob:' ? parsed.href : ''
+  } catch {
+    return ''
+  }
 }
 
 export default function MemoryUploader({ onFilesChange }) {
   const inputRef = useRef(null)
   const [previews, setPreviews] = useState([])
-
-  // Revoke object URLs when previews change to avoid memory leaks
-  useEffect(() => {
-    return () => {
-      previews.forEach((p) => { if (p.url) URL.revokeObjectURL(p.url) })
-    }
-  }, [previews])
+  // Keep track of object URLs that need revoking when they are replaced
+  const prevUrlsRef = useRef([])
 
   function handleChange(e) {
     const files = Array.from(e.target.files)
@@ -26,6 +26,9 @@ export default function MemoryUploader({ onFilesChange }) {
 
     // Reset the input value so selecting the same file again triggers onChange
     if (inputRef.current) inputRef.current.value = ''
+
+    // Revoke the previous set of blob URLs before creating new ones
+    prevUrlsRef.current.forEach((url) => { if (url) URL.revokeObjectURL(url) })
 
     const newPreviews = files.map((file) => {
       const objectUrl = URL.createObjectURL(file)
@@ -35,11 +38,15 @@ export default function MemoryUploader({ onFilesChange }) {
         isVideo: file.type.startsWith('video/'),
       }
     })
+    prevUrlsRef.current = newPreviews.map((p) => p.url)
     setPreviews(newPreviews)
   }
 
   function removePreview(index) {
+    const removed = previews[index]
+    if (removed?.url) URL.revokeObjectURL(removed.url)
     const updated = previews.filter((_, i) => i !== index)
+    prevUrlsRef.current = updated.map((p) => p.url)
     setPreviews(updated)
     // Reset input so user can re-select if needed
     if (updated.length === 0 && inputRef.current) {

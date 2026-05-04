@@ -5,10 +5,10 @@ services:
     image: mysql:8.0
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: knkn_root
-      MYSQL_DATABASE: knkn
-      MYSQL_USER: knkn_user
-      MYSQL_PASSWORD: knkn_pass
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-knkn_root_dev}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-knkn}
+      MYSQL_USER: ${MYSQL_USER:-knkn_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-knkn_pass_dev}
     ports:
       - "3306:3306"
     volumes:
@@ -16,7 +16,7 @@ services:
       - ./backend/database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "knkn_user", "-pknkn_pass"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "${MYSQL_USER:-knkn_user}", "-p${MYSQL_PASSWORD:-knkn_pass_dev}"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -28,12 +28,12 @@ services:
       - "3001:3001"
     environment:
       DB_HOST: mysql
-      DB_USER: knkn_user
-      DB_PASSWORD: knkn_pass
-      DB_NAME: knkn
+      DB_USER: ${MYSQL_USER:-knkn_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-knkn_pass_dev}
+      DB_NAME: ${MYSQL_DATABASE:-knkn}
       PORT: 3001
       UPLOAD_DIR: /app/uploads
-      FRONTEND_URL: http://localhost:5173
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
     volumes:
       - ./backend/uploads:/app/uploads
     depends_on:

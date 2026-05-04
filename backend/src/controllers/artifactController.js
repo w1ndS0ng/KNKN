@@ -67,7 +67,7 @@ async function claimArtifact(req, res) {
   const [result] = await pool.query(
     `INSERT INTO ownerships (artifact_id, user_name, user_phone, user_email, nft_hash, nft_token_id)
      VALUES (?, ?, ?, ?, ?, ?)`,
-    [tokenId, userName, userPhone || null, userEmail || null, nft.nftHash, nft.nftTokenId]
+    [tokenId, userName, userPhone, userEmail || null, nft.nftHash, nft.nftTokenId]
   );
 
   const [[ownership]] = await pool.query('SELECT * FROM ownerships WHERE id = ?', [result.insertId]);
