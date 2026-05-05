@@ -120,8 +120,7 @@ export default function HomePage() {
             </button>
             <button
               onClick={() => {
-                const first = data[0]?.id
-                if (first) navigate(`/artifact/${first}`)
+                if (primaryArtifactId) navigate(`/artifact/${primaryArtifactId}`)
               }}
               disabled={!hasArtifacts}
               className={`px-6 py-3 border font-semibold rounded-2xl transition-all ${

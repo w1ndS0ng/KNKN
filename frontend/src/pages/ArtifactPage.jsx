@@ -4,6 +4,7 @@ import { getArtifact } from '../services/api'
 import ArtifactInfo from '../components/ArtifactInfo'
 
 const QR_SIZE = 220
+const QR_BASE_URL = 'https://api.qrserver.com/v1/create-qr-code/'
 
 export default function ArtifactPage() {
   const { tokenId } = useParams()
@@ -51,9 +52,7 @@ export default function ArtifactPage() {
 
   const { status, artifact, ownership, memoriesCount, blockchain } = data
   const artifactUrl = `${window.location.origin}/artifact/${tokenId}`
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${QR_SIZE}x${QR_SIZE}&data=${encodeURIComponent(
-    artifactUrl
-  )}`
+  const qrUrl = `${QR_BASE_URL}?size=${QR_SIZE}x${QR_SIZE}&data=${encodeURIComponent(artifactUrl)}`
 
   async function handleCopyLink() {
     try {
