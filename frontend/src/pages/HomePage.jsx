@@ -70,7 +70,8 @@ export default function HomePage() {
   const [data, setData] = useState([])
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(true)
-  const hasArtifacts = data.length > 0
+  const primaryArtifactId = data[0]?.id
+  const hasArtifacts = Boolean(primaryArtifactId)
   const exampleUrl = `${window.location.origin}/artifact/<token-id>`
 
   useEffect(() => {
@@ -105,8 +106,15 @@ export default function HomePage() {
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <button
-              onClick={() => navigate('/artifact/artifact-trong-dong-001')}
-              className="px-6 py-3 bg-heritage-700 hover:bg-heritage-800 text-white font-semibold rounded-2xl shadow-lg transition-all active:scale-95"
+              onClick={() => {
+                if (primaryArtifactId) navigate(`/artifact/${primaryArtifactId}`)
+              }}
+              disabled={!hasArtifacts}
+              className={`px-6 py-3 font-semibold rounded-2xl shadow-lg transition-all active:scale-95 ${
+                hasArtifacts
+                  ? 'bg-heritage-700 hover:bg-heritage-800 text-white'
+                  : 'bg-heritage-200 text-heritage-400 cursor-not-allowed'
+              }`}
             >
               Khám phá ngay
             </button>

@@ -8,9 +8,10 @@ const blockchainService = require('../services/blockchainService');
 async function listArtifacts(req, res) {
   try {
     const [artifacts] = await pool.query(
-      `SELECT a.*,
-        (SELECT COUNT(*) FROM ownerships o WHERE o.artifact_id = a.id) AS ownershipCount
+      `SELECT a.*, COUNT(o.id) AS ownershipCount
        FROM artifacts a
+       LEFT JOIN ownerships o ON o.artifact_id = a.id
+       GROUP BY a.id
        ORDER BY a.created_at DESC`
     );
 

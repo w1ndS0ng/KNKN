@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { getArtifact } from '../services/api'
 import ArtifactInfo from '../components/ArtifactInfo'
 
+const QR_SIZE = 220
+
 export default function ArtifactPage() {
   const { tokenId } = useParams()
   const navigate = useNavigate()
@@ -49,7 +51,7 @@ export default function ArtifactPage() {
 
   const { status, artifact, ownership, memoriesCount, blockchain } = data
   const artifactUrl = `${window.location.origin}/artifact/${tokenId}`
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${QR_SIZE}x${QR_SIZE}&data=${encodeURIComponent(
     artifactUrl
   )}`
 
@@ -117,7 +119,8 @@ export default function ArtifactPage() {
             <img
               src={qrUrl}
               alt={`QR mở hiện vật ${artifact.name}`}
-              className="w-44 h-44 rounded-xl border border-heritage-200 bg-white"
+              className="rounded-xl border border-heritage-200 bg-white"
+              style={{ width: QR_SIZE, height: QR_SIZE }}
             />
           </div>
           <p className="mt-3 text-xs text-gray-500">
