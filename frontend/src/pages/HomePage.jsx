@@ -7,12 +7,16 @@ function handleArtifactImageError(event) {
   event.currentTarget.style.display = 'none'
 }
 
-function ArtifactCard({ artifact, onOpen, t }) {
+function ArtifactCard({ artifact, onOpen, t, lang }) {
   const statusLabel = artifact.ownershipCount > 0 ? t.registered : t.noOwner
   const statusClass =
     artifact.ownershipCount > 0
       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
       : 'bg-amber-50 text-amber-700 border-amber-200'
+
+  const description = lang === 'en'
+    ? (artifact.description_en || artifact.description)
+    : artifact.description
 
   return (
     <article className="bg-white/90 border border-heritage-100 rounded-3xl shadow-sm overflow-hidden flex flex-col">
@@ -43,9 +47,9 @@ function ArtifactCard({ artifact, onOpen, t }) {
             </p>
           )}
         </div>
-        {artifact.description && (
+        {description && (
           <p className="text-sm text-gray-600 leading-relaxed">
-            {artifact.description}
+            {description}
           </p>
         )}
         <div className="mt-auto">
@@ -67,7 +71,7 @@ function ArtifactCard({ artifact, onOpen, t }) {
 
 export default function HomePage() {
   const navigate = useNavigate()
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const th = t.home
   const [data, setData] = useState([])
   const [error, setError] = useState(null)
@@ -205,6 +209,7 @@ export default function HomePage() {
                 artifact={artifact}
                 onOpen={(id) => navigate(`/artifact/${id}`)}
                 t={th}
+                lang={lang}
               />
             ))}
           </div>

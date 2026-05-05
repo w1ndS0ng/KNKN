@@ -2,6 +2,8 @@ require('dotenv').config();
 require('express-async-errors');
 
 const express = require('express');
+const http = require('http');
+const { Server: SocketServer } = require('socket.io');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
@@ -11,7 +13,27 @@ const artifactRoutes = require('./routes/artifactRoutes');
 const memoryRoutes = require('./routes/memoryRoutes');
 
 const app = express();
+const httpServer = http.createServer(app);
 const PORT = process.env.PORT || 3001;
+
+const corsOrigin = process.env.FRONTEND_URL || 'http://localhost:5173';
+
+const io = new SocketServer(httpServer, {
+  cors: {
+    origin: corsOrigin,
+    methods: ['GET', 'POST'],
+  },
+});
+
+// Attach io to app so controllers can emit events
+app.set('io', io);
+
+io.on('connection', (socket) => {
+  console.log('[Socket.io] Client connected:', socket.id);
+  socket.on('disconnect', () => {
+    console.log('[Socket.io] Client disconnected:', socket.id);
+  });
+});
 
 // Ensure uploads directory exists
 const uploadDir = path.resolve(process.env.UPLOAD_DIR || './uploads');
@@ -19,7 +41,7 @@ fs.mkdirSync(uploadDir, { recursive: true });
 
 // Middleware
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  origin: corsOrigin,
   credentials: true,
 }));
 app.use(express.json());
@@ -73,7 +95,7 @@ app.use((err, req, res, next) => {
   res.status(status).json({ error: err.message || 'Lỗi máy chủ nội bộ' });
 });
 
-app.listen(PORT, () => {
+httpServer.listen(PORT, () => {
   console.log(`KNKN Backend running on http://localhost:${PORT}`);
 });
 
