@@ -21,7 +21,7 @@ async function uploadMemories(req, res) {
   }
 
   const blockchain = await blockchainService.verifyToken(tokenId);
-  if (!blockchain.valid) {
+  if (!blockchain || !blockchain.valid) {
     return res.status(400).json({ error: 'Token không hợp lệ trên blockchain' });
   }
 
