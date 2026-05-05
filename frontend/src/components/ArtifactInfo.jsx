@@ -1,6 +1,10 @@
 import React from 'react'
+import { useLanguage } from '../LanguageContext'
 
 export default function ArtifactInfo({ artifact }) {
+  const { t } = useLanguage()
+  const ti = t.artifactInfo
+
   if (!artifact) return null
 
   return (
@@ -28,7 +32,7 @@ export default function ArtifactInfo({ artifact }) {
         {artifact.cultural_info && (
           <details className="group">
             <summary className="cursor-pointer text-heritage-700 font-semibold text-sm select-none">
-              Thông tin văn hóa ▾
+              {ti.culturalInfo}
             </summary>
             <p className="mt-2 text-gray-600 text-sm leading-relaxed">
               {artifact.cultural_info}

@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react'
+import { useLanguage } from '../LanguageContext'
 
 /**
  * Returns a validated blob: URL or empty string.
@@ -15,6 +16,8 @@ function sanitizeBlobUrl(url) {
 }
 
 export default function MemoryUploader({ onFilesChange }) {
+  const { t } = useLanguage()
+  const tu = t.uploader
   const inputRef = useRef(null)
   const [previews, setPreviews] = useState([])
   // Keep track of object URLs that need revoking when they are replaced
@@ -58,14 +61,14 @@ export default function MemoryUploader({ onFilesChange }) {
   return (
     <div>
       <label className="block text-sm font-medium text-gray-700 mb-2">
-        Chọn ảnh / video kỷ niệm
+        {tu.selectLabel}
       </label>
       <div
         onClick={() => inputRef.current?.click()}
         className="border-2 border-dashed border-heritage-300 rounded-xl p-6 text-center cursor-pointer hover:border-heritage-500 transition-colors bg-heritage-50"
       >
-        <p className="text-heritage-600 font-medium">📸 Nhấn để chọn file</p>
-        <p className="text-xs text-gray-400 mt-1">JPEG, PNG, GIF, WebP, MP4, MOV — tối đa 50MB/file</p>
+        <p className="text-heritage-600 font-medium">{tu.clickToSelect}</p>
+        <p className="text-xs text-gray-400 mt-1">{tu.fileTypes}</p>
       </div>
       <input
         ref={inputRef}
@@ -89,7 +92,7 @@ export default function MemoryUploader({ onFilesChange }) {
               ) : (
                 <img
                   src={sanitizeBlobUrl(p.url)}
-                  alt="Xem trước ảnh kỷ niệm"
+                  alt={tu.previewAlt}
                   className="w-full h-24 object-cover"
                 />
               )}

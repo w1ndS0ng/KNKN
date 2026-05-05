@@ -3,10 +3,13 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { getMemories } from '../services/api'
 import ArtifactInfo from '../components/ArtifactInfo'
 import MemoryGallery from '../components/MemoryGallery'
+import { useLanguage } from '../LanguageContext'
 
 export default function ViewMemoriesPage() {
   const { tokenId } = useParams()
   const navigate = useNavigate()
+  const { t } = useLanguage()
+  const tm = t.memories
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
 
@@ -14,9 +17,9 @@ export default function ViewMemoriesPage() {
     getMemories(tokenId)
       .then(setData)
       .catch((err) => {
-        setError(err.response?.data?.error || 'Không thể tải ký ức')
+        setError(err.response?.data?.error || tm.loadError)
       })
-  }, [tokenId])
+  }, [tokenId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) {
     return (
@@ -32,7 +35,7 @@ export default function ViewMemoriesPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col items-center gap-3">
           <div className="w-12 h-12 border-4 border-heritage-400 border-t-transparent rounded-full animate-spin" />
-          <p className="text-heritage-600 font-medium">Đang tải ký ức...</p>
+          <p className="text-heritage-600 font-medium">{tm.loading}</p>
         </div>
       </div>
     )
@@ -46,12 +49,12 @@ export default function ViewMemoriesPage() {
         onClick={() => navigate(`/artifact/${tokenId}`)}
         className="text-heritage-600 text-sm font-medium mb-6 flex items-center gap-1 hover:text-heritage-800"
       >
-        ← Quay lại
+        {tm.back}
       </button>
 
       <div className="text-center mb-8">
         <p className="text-xs text-heritage-500 uppercase tracking-widest font-semibold">
-          Bộ sưu tập ký ức
+          {tm.pageLabel}
         </p>
         <div className="mt-2 h-0.5 w-20 bg-heritage-300 mx-auto rounded-full" />
       </div>
@@ -71,7 +74,7 @@ export default function ViewMemoriesPage() {
           </div>
           <div className="ml-auto text-right">
             <p className="text-xs text-gray-400">
-              {new Date(ownership.owned_at).toLocaleDateString('vi-VN')}
+              {new Date(ownership.owned_at).toLocaleDateString(tm.locale)}
             </p>
           </div>
         </div>
@@ -79,7 +82,7 @@ export default function ViewMemoriesPage() {
 
       <div className="mt-8">
         <h2 className="text-xl font-serif font-bold text-heritage-800 mb-4">
-          Ký Ức ({memories.length})
+          {tm.memoriesTitle(memories.length)}
         </h2>
         <MemoryGallery memories={memories} />
       </div>
