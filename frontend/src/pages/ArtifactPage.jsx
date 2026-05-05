@@ -8,6 +8,7 @@ export default function ArtifactPage() {
   const navigate = useNavigate()
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     getArtifact(tokenId)
@@ -38,9 +39,23 @@ export default function ArtifactPage() {
   }
 
   const { status, artifact, ownership, memoriesCount, blockchain } = data
+  const artifactUrl = `${window.location.origin}/artifact/${tokenId}`
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(
+    artifactUrl
+  )}`
+
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(artifactUrl)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+    }
+  }
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-8">
+    <div className="max-w-3xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="text-center mb-6">
         <p className="text-xs text-heritage-500 uppercase tracking-widest font-semibold">
@@ -50,6 +65,54 @@ export default function ArtifactPage() {
       </div>
 
       <ArtifactInfo artifact={artifact} />
+
+      <div className="mt-6 grid md:grid-cols-[1.1fr_0.9fr] gap-4">
+        <div className="bg-white/90 border border-heritage-100 rounded-2xl p-5 shadow-sm">
+          <p className="text-xs font-semibold text-heritage-500 uppercase tracking-[0.3em]">
+            Kích hoạt WebApp
+          </p>
+          <h2 className="mt-2 text-xl font-serif font-bold text-heritage-800">
+            NFC &amp; QR cho trải nghiệm tức thì
+          </h2>
+          <ul className="mt-3 space-y-2 text-sm text-gray-600">
+            <li className="flex gap-2">
+              <span>📳</span>
+              Chạm điện thoại vào tem NFC để mở trang hiện vật ngay lập tức.
+            </li>
+            <li className="flex gap-2">
+              <span>📷</span>
+              Quét mã QR để mở đường link chứa Token ID — không cần tải ứng dụng.
+            </li>
+          </ul>
+          <div className="mt-4 bg-heritage-50 border border-heritage-200 rounded-2xl p-3">
+            <p className="text-xs uppercase text-heritage-500 font-semibold tracking-widest">
+              Link hiện vật
+            </p>
+            <p className="mt-1 text-xs font-mono text-heritage-700 break-all">{artifactUrl}</p>
+            <button
+              onClick={handleCopyLink}
+              className="mt-3 w-full py-2 text-sm font-semibold text-heritage-700 border border-heritage-300 rounded-xl hover:bg-heritage-100 transition-all"
+            >
+              {copied ? 'Đã sao chép' : 'Sao chép link'}
+            </button>
+          </div>
+        </div>
+        <div className="bg-white/90 border border-heritage-100 rounded-2xl p-5 shadow-sm text-center">
+          <p className="text-xs font-semibold text-heritage-500 uppercase tracking-[0.3em]">
+            Mã QR
+          </p>
+          <div className="mt-3 flex items-center justify-center">
+            <img
+              src={qrUrl}
+              alt={`QR mở hiện vật ${artifact.name}`}
+              className="w-44 h-44 rounded-xl border border-heritage-200 bg-white"
+            />
+          </div>
+          <p className="mt-3 text-xs text-gray-500">
+            Quét QR để mở trang hiện vật trong trình duyệt điện thoại.
+          </p>
+        </div>
+      </div>
 
       {/* Blockchain badge */}
       {blockchain?.valid && (

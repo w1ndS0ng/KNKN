@@ -2,6 +2,21 @@ const pool = require('../config/database');
 const blockchainService = require('../services/blockchainService');
 
 /**
+ * GET /api/artifacts
+ * Returns list of artifacts for the landing page.
+ */
+async function listArtifacts(req, res) {
+  const [artifacts] = await pool.query(
+    `SELECT a.*,
+      (SELECT COUNT(*) FROM ownerships o WHERE o.artifact_id = a.id) AS ownershipCount
+     FROM artifacts a
+     ORDER BY a.created_at DESC`
+  );
+
+  return res.json({ artifacts });
+}
+
+/**
  * GET /api/artifacts/:tokenId
  * Returns artifact data plus ownership/claim status.
  */
@@ -80,4 +95,4 @@ async function claimArtifact(req, res) {
   return res.status(201).json({ success: true, ownership, nft });
 }
 
-module.exports = { getArtifact, claimArtifact };
+module.exports = { listArtifacts, getArtifact, claimArtifact };
