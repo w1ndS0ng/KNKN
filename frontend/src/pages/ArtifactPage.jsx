@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getArtifact } from '../services/api'
 import ArtifactInfo from '../components/ArtifactInfo'
@@ -9,6 +9,7 @@ export default function ArtifactPage() {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [copied, setCopied] = useState(false)
+  const copyTimeoutRef = useRef(null)
 
   useEffect(() => {
     getArtifact(tokenId)
@@ -17,6 +18,14 @@ export default function ArtifactPage() {
         setError(err.response?.data?.error || 'Không thể tải thông tin hiện vật')
       })
   }, [tokenId])
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current)
+      }
+    }
+  }, [])
 
   if (error) {
     return (
@@ -48,7 +57,10 @@ export default function ArtifactPage() {
     try {
       await navigator.clipboard.writeText(artifactUrl)
       setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current)
+      }
+      copyTimeoutRef.current = setTimeout(() => setCopied(false), 2000)
     } catch {
       setCopied(false)
     }

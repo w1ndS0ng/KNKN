@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getArtifacts } from '../services/api'
 
+function handleArtifactImageError(event) {
+  event.currentTarget.style.display = 'none'
+}
+
 function ArtifactCard({ artifact, onOpen }) {
   const statusLabel =
     artifact.ownershipCount > 0 ? 'Đã được ghi danh' : 'Chưa có chủ sở hữu'
@@ -18,7 +22,7 @@ function ArtifactCard({ artifact, onOpen }) {
             src={artifact.image_url}
             alt={artifact.name}
             className="h-52 w-full object-cover"
-            onError={(e) => { e.target.style.display = 'none' }}
+            onError={handleArtifactImageError}
           />
         ) : (
           <div className="h-52 bg-heritage-100 flex items-center justify-center text-4xl">🏺</div>
@@ -66,6 +70,8 @@ export default function HomePage() {
   const [data, setData] = useState([])
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(true)
+  const hasArtifacts = data.length > 0
+  const exampleUrl = `${window.location.origin}/artifact/<token-id>`
 
   useEffect(() => {
     setLoading(true)
@@ -109,7 +115,12 @@ export default function HomePage() {
                 const first = data[0]?.id
                 if (first) navigate(`/artifact/${first}`)
               }}
-              className="px-6 py-3 border border-heritage-400 text-heritage-700 font-semibold rounded-2xl hover:bg-heritage-50 transition-all"
+              disabled={!hasArtifacts}
+              className={`px-6 py-3 border font-semibold rounded-2xl transition-all ${
+                hasArtifacts
+                  ? 'border-heritage-400 text-heritage-700 hover:bg-heritage-50'
+                  : 'border-heritage-200 text-heritage-300 cursor-not-allowed'
+              }`}
             >
               Xem hiện vật đang có
             </button>
@@ -143,7 +154,7 @@ export default function HomePage() {
               sẽ tự động mở trang chi tiết trên điện thoại mà không cần tải app.
             </p>
             <div className="mt-4 bg-heritage-50 border border-heritage-200 rounded-2xl px-4 py-3 text-xs font-mono text-heritage-700 break-all">
-              https://your-domain.com/artifact/&lt;token-id&gt;
+              {exampleUrl}
             </div>
           </div>
         </div>

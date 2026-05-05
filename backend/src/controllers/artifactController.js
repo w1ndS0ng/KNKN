@@ -6,14 +6,19 @@ const blockchainService = require('../services/blockchainService');
  * Returns list of artifacts for the landing page.
  */
 async function listArtifacts(req, res) {
-  const [artifacts] = await pool.query(
-    `SELECT a.*,
-      (SELECT COUNT(*) FROM ownerships o WHERE o.artifact_id = a.id) AS ownershipCount
-     FROM artifacts a
-     ORDER BY a.created_at DESC`
-  );
+  try {
+    const [artifacts] = await pool.query(
+      `SELECT a.*,
+        (SELECT COUNT(*) FROM ownerships o WHERE o.artifact_id = a.id) AS ownershipCount
+       FROM artifacts a
+       ORDER BY a.created_at DESC`
+    );
 
-  return res.json({ artifacts });
+    return res.json({ artifacts });
+  } catch (error) {
+    console.error('[ERROR] listArtifacts', error.message);
+    return res.status(500).json({ error: 'Không thể tải danh sách hiện vật' });
+  }
 }
 
 /**
