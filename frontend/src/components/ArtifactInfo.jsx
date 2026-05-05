@@ -2,10 +2,17 @@ import React from 'react'
 import { useLanguage } from '../LanguageContext'
 
 export default function ArtifactInfo({ artifact }) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const ti = t.artifactInfo
 
   if (!artifact) return null
+
+  const description = lang === 'en'
+    ? (artifact.description_en || artifact.description)
+    : artifact.description
+  const culturalInfo = lang === 'en'
+    ? (artifact.cultural_info_en || artifact.cultural_info)
+    : artifact.cultural_info
 
   return (
     <div className="bg-white rounded-2xl shadow-md overflow-hidden">
@@ -26,16 +33,16 @@ export default function ArtifactInfo({ artifact }) {
             <span>📍</span> {artifact.location}
           </p>
         )}
-        {artifact.description && (
-          <p className="text-gray-700 mb-4 leading-relaxed">{artifact.description}</p>
+        {description && (
+          <p className="text-gray-700 mb-4 leading-relaxed">{description}</p>
         )}
-        {artifact.cultural_info && (
+        {culturalInfo && (
           <details className="group">
             <summary className="cursor-pointer text-heritage-700 font-semibold text-sm select-none">
               {ti.culturalInfo}
             </summary>
             <p className="mt-2 text-gray-600 text-sm leading-relaxed">
-              {artifact.cultural_info}
+              {culturalInfo}
             </p>
           </details>
         )}
