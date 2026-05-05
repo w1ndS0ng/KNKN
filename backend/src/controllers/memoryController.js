@@ -20,18 +20,18 @@ async function uploadMemories(req, res) {
     return res.status(404).json({ error: 'Không tìm thấy hiện vật' });
   }
 
+  const blockchain = await blockchainService.verifyToken(tokenId);
+  if (!blockchain.valid) {
+    return res.status(400).json({ error: 'Token không hợp lệ trên blockchain' });
+  }
+
   if (!ownershipId) {
-    return res.status(400).json({ error: 'Vui lòng cung cấp mã quyền sở hữu' });
+    return res.status(400).json({ error: 'Thiếu tham số bắt buộc: ownershipId' });
   }
 
   const resolvedOwnershipId = Number(ownershipId);
   if (!Number.isInteger(resolvedOwnershipId) || resolvedOwnershipId <= 0) {
     return res.status(400).json({ error: 'Mã quyền sở hữu không hợp lệ' });
-  }
-
-  const blockchain = await blockchainService.verifyToken(tokenId);
-  if (!blockchain.valid) {
-    return res.status(400).json({ error: 'Token không hợp lệ trên blockchain' });
   }
 
   const [rows] = await pool.query(
