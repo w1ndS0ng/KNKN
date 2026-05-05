@@ -17,7 +17,7 @@ function MediaItem({ memory, tg }) {
           src={src}
           alt={memory.caption || tg.memoryAlt}
           className="w-full h-48 object-cover"
-          onError={(e) => { e.target.src = 'https://placehold.co/400x300?text=Photo' }}
+          onError={(e) => { e.target.src = `https://placehold.co/400x300?text=${encodeURIComponent(tg.memoryAlt)}` }}
         />
       )}
       {memory.caption && (

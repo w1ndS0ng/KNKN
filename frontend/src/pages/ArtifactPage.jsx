@@ -23,7 +23,7 @@ export default function ArtifactPage() {
       .catch((err) => {
         setError(err.response?.data?.error || ta.loadError)
       })
-  }, [tokenId, ta.loadError])
+  }, [tokenId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     return () => {

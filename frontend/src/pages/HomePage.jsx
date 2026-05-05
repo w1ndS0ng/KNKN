@@ -87,7 +87,7 @@ export default function HomePage() {
         setError(err.response?.data?.error || th.loadError)
       })
       .finally(() => setLoading(false))
-  }, [th.loadError])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="min-h-screen">

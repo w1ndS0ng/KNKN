@@ -19,7 +19,7 @@ export default function ViewMemoriesPage() {
       .catch((err) => {
         setError(err.response?.data?.error || tm.loadError)
       })
-  }, [tokenId, tm.loadError])
+  }, [tokenId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) {
     return (
