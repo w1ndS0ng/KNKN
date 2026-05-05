@@ -54,6 +54,11 @@ async function claimArtifact(req, res) {
     return res.status(404).json({ error: 'Không tìm thấy hiện vật' });
   }
 
+  const blockchain = await blockchainService.verifyToken(tokenId);
+  if (!blockchain.valid) {
+    return res.status(400).json({ error: 'Token không hợp lệ trên blockchain' });
+  }
+
   const [existingOwners] = await pool.query(
     'SELECT id FROM ownerships WHERE artifact_id = ?',
     [tokenId]

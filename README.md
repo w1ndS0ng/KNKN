@@ -46,7 +46,7 @@ npm run dev            # Vite dev server on :5173
 |---|---|---|
 | GET | `/api/artifacts/:tokenId` | Get artifact + claim status |
 | POST | `/api/artifacts/:tokenId/claim` | Claim ownership + mint NFT |
-| POST | `/api/memories/:tokenId/upload` | Upload photos/videos (multipart) |
+| POST | `/api/memories/:tokenId/upload` | Upload photos/videos (multipart, yêu cầu ownershipId) |
 | GET | `/api/memories/:tokenId` | Get all memories for artifact |
 | GET | `/health` | Health check |
 

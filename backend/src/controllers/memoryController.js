@@ -1,5 +1,6 @@
 const path = require('path');
 const pool = require('../config/database');
+const blockchainService = require('../services/blockchainService');
 const { getFileUrl } = require('../services/storageService');
 
 /**
@@ -14,18 +15,31 @@ async function uploadMemories(req, res) {
     return res.status(400).json({ error: 'Vui lòng chọn ít nhất một file ảnh hoặc video' });
   }
 
+  if (!ownershipId) {
+    return res.status(400).json({ error: 'Vui lòng cung cấp mã quyền sở hữu' });
+  }
+
+  const resolvedOwnershipId = Number(ownershipId);
+  if (!Number.isInteger(resolvedOwnershipId) || resolvedOwnershipId <= 0) {
+    return res.status(400).json({ error: 'Mã quyền sở hữu không hợp lệ' });
+  }
+
   const [artifacts] = await pool.query('SELECT id FROM artifacts WHERE id = ?', [tokenId]);
   if (artifacts.length === 0) {
     return res.status(404).json({ error: 'Không tìm thấy hiện vật' });
   }
 
-  let resolvedOwnershipId = ownershipId ? Number(ownershipId) : null;
-  if (resolvedOwnershipId) {
-    const [rows] = await pool.query(
-      'SELECT id FROM ownerships WHERE id = ? AND artifact_id = ?',
-      [resolvedOwnershipId, tokenId]
-    );
-    if (rows.length === 0) resolvedOwnershipId = null;
+  const blockchain = await blockchainService.verifyToken(tokenId);
+  if (!blockchain.valid) {
+    return res.status(400).json({ error: 'Token không hợp lệ trên blockchain' });
+  }
+
+  const [rows] = await pool.query(
+    'SELECT id FROM ownerships WHERE id = ? AND artifact_id = ?',
+    [resolvedOwnershipId, tokenId]
+  );
+  if (rows.length === 0) {
+    return res.status(403).json({ error: 'Quyền sở hữu không hợp lệ cho hiện vật này' });
   }
 
   const inserted = [];
