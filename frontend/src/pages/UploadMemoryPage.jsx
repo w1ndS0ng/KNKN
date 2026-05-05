@@ -2,12 +2,13 @@ import React, { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { claimArtifact, uploadMemories } from '../services/api'
 import MemoryUploader from '../components/MemoryUploader'
-
-const STEPS = ['Thông tin', 'Tải ảnh lên', 'Hoàn thành']
+import { useLanguage } from '../LanguageContext'
 
 export default function UploadMemoryPage() {
   const { tokenId } = useParams()
   const navigate = useNavigate()
+  const { t } = useLanguage()
+  const tu = t.upload
 
   const [step, setStep] = useState(0)
   const [form, setForm] = useState({ userName: '', userPhone: '', userEmail: '' })
@@ -26,7 +27,7 @@ export default function UploadMemoryPage() {
     e.preventDefault()
     setError(null)
     if (!form.userName.trim() || !form.userPhone.trim()) {
-      setError('Vui lòng nhập họ tên và số điện thoại')
+      setError(tu.namePhoneRequired)
       return
     }
     setLoading(true)
@@ -40,7 +41,7 @@ export default function UploadMemoryPage() {
       setNft(result.nft)
       setStep(1)
     } catch (err) {
-      setError(err.response?.data?.error || 'Đã xảy ra lỗi khi nhận sở hữu')
+      setError(err.response?.data?.error || tu.claimError)
     } finally {
       setLoading(false)
     }
@@ -50,7 +51,7 @@ export default function UploadMemoryPage() {
     e.preventDefault()
     setError(null)
     if (files.length === 0) {
-      setError('Vui lòng chọn ít nhất một ảnh hoặc video')
+      setError(tu.noFileError)
       return
     }
     setLoading(true)
@@ -63,7 +64,7 @@ export default function UploadMemoryPage() {
       await uploadMemories(tokenId, formData)
       setStep(2)
     } catch (err) {
-      setError(err.response?.data?.error || 'Đã xảy ra lỗi khi tải ảnh lên')
+      setError(err.response?.data?.error || tu.uploadError)
     } finally {
       setLoading(false)
     }
@@ -80,19 +81,19 @@ export default function UploadMemoryPage() {
         onClick={() => navigate(`/artifact/${tokenId}`)}
         className="text-heritage-600 text-sm font-medium mb-6 flex items-center gap-1 hover:text-heritage-800"
       >
-        ← Quay lại
+        {tu.back}
       </button>
 
       <div className="text-center mb-8">
         <p className="text-xs text-heritage-500 uppercase tracking-widest font-semibold">
-          Ghi dấu kỷ niệm di sản
+          {tu.pageLabel}
         </p>
         <div className="mt-2 h-0.5 w-20 bg-heritage-300 mx-auto rounded-full" />
       </div>
 
       {/* Step indicator */}
       <div className="flex items-center justify-between mb-8">
-        {STEPS.map((label, i) => (
+        {tu.steps.map((label, i) => (
           <React.Fragment key={i}>
             <div className="flex flex-col items-center gap-1">
               <div
@@ -108,7 +109,7 @@ export default function UploadMemoryPage() {
                 {label}
               </span>
             </div>
-            {i < STEPS.length - 1 && (
+            {i < tu.steps.length - 1 && (
               <div className={`flex-1 h-0.5 mx-2 ${i < step ? 'bg-heritage-400' : 'bg-heritage-100'}`} />
             )}
           </React.Fragment>
@@ -125,29 +126,29 @@ export default function UploadMemoryPage() {
       {step === 0 && (
         <form onSubmit={handleClaim} className="space-y-4 bg-white/90 border border-heritage-100 rounded-3xl p-6 shadow-sm">
           <h2 className="text-xl font-serif font-bold text-heritage-800 mb-2">
-            Thông tin cá nhân
+            {tu.step0Title}
           </h2>
           <p className="text-sm text-gray-500 mb-4">
-            Điền thông tin để nhận quyền sở hữu hiện vật và tạo NFT của bạn.
+            {tu.step0Desc}
           </p>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Họ và tên <span className="text-red-500">*</span>
+              {tu.nameLabel} <span className="text-red-500">*</span>
             </label>
             <input
               name="userName"
               value={form.userName}
               onChange={handleFormChange}
               required
-              placeholder="Nguyễn Văn A"
+              placeholder={tu.namePlaceholder}
               className="w-full border border-gray-300 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-heritage-400"
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Số điện thoại <span className="text-red-500">*</span>
+              {tu.phoneLabel} <span className="text-red-500">*</span>
             </label>
             <input
               name="userPhone"
@@ -155,13 +156,13 @@ export default function UploadMemoryPage() {
               onChange={handleFormChange}
               required
               type="tel"
-              placeholder="0901234567"
+              placeholder={tu.phonePlaceholder}
               className="w-full border border-gray-300 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-heritage-400"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{tu.emailLabel}</label>
             <input
               name="userEmail"
               value={form.userEmail}
@@ -177,7 +178,7 @@ export default function UploadMemoryPage() {
             disabled={loading}
             className="w-full py-4 bg-heritage-600 hover:bg-heritage-700 disabled:bg-heritage-300 text-white font-bold rounded-2xl shadow-md transition-all mt-2"
           >
-            {loading ? 'Đang xử lý...' : 'Tiếp theo →'}
+            {loading ? tu.processing : tu.nextBtn}
           </button>
         </form>
       )}
@@ -186,23 +187,23 @@ export default function UploadMemoryPage() {
       {step === 1 && (
         <form onSubmit={handleUpload} className="space-y-4 bg-white/90 border border-heritage-100 rounded-3xl p-6 shadow-sm">
           <h2 className="text-xl font-serif font-bold text-heritage-800 mb-2">
-            Lưu kỷ niệm của bạn
+            {tu.step1Title}
           </h2>
           <p className="text-sm text-gray-500 mb-4">
-            Tải lên ảnh hoặc video kỷ niệm cùng với hiện vật này.
+            {tu.step1Desc}
           </p>
 
           <MemoryUploader onFilesChange={setFiles} />
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Chú thích (tùy chọn)
+              {tu.captionLabel}
             </label>
             <textarea
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
               rows={3}
-              placeholder="Kỷ niệm đặc biệt của tôi tại..."
+              placeholder={tu.captionPlaceholder}
               className="w-full border border-gray-300 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-heritage-400 resize-none"
             />
           </div>
@@ -212,14 +213,14 @@ export default function UploadMemoryPage() {
             disabled={loading}
             className="w-full py-4 bg-heritage-600 hover:bg-heritage-700 disabled:bg-heritage-300 text-white font-bold rounded-2xl shadow-md transition-all"
           >
-            {loading ? 'Đang tải lên...' : '📤 Tải lên'}
+            {loading ? tu.uploading : tu.uploadBtn}
           </button>
           <button
             type="button"
             onClick={handleSkipUpload}
             className="w-full py-3 text-heritage-600 hover:text-heritage-800 text-sm font-medium"
           >
-            Bỏ qua, hoàn thành sau →
+            {tu.skipBtn}
           </button>
         </form>
       )}
@@ -229,16 +230,16 @@ export default function UploadMemoryPage() {
         <div className="text-center py-6 bg-white/90 border border-heritage-100 rounded-3xl p-6 shadow-sm">
           <div className="text-6xl mb-4">🎉</div>
           <h2 className="text-2xl font-serif font-bold text-heritage-800 mb-2">
-            Chúc mừng!
+            {tu.doneTitle}
           </h2>
           <p className="text-gray-600 mb-6">
-            Bạn đã nhận quyền sở hữu hiện vật thành công.
+            {tu.doneDesc}
           </p>
 
           {nft && (
             <div className="bg-heritage-50 border border-heritage-200 rounded-2xl p-5 mb-6 text-left">
               <p className="text-xs uppercase text-heritage-500 font-semibold mb-2 tracking-widest">
-                NFT của bạn
+                {tu.nftLabel}
               </p>
               <p className="text-sm font-mono text-heritage-800 break-all">{nft.nftTokenId}</p>
               <p className="text-xs text-gray-400 mt-1 font-mono break-all">{nft.nftHash}</p>
@@ -249,7 +250,7 @@ export default function UploadMemoryPage() {
             onClick={() => navigate(`/artifact/${tokenId}/memories`)}
             className="w-full py-4 bg-heritage-600 hover:bg-heritage-700 text-white font-bold rounded-2xl shadow-md transition-all"
           >
-            📸 Xem Ký Ức
+            {tu.viewMemoriesBtn}
           </button>
         </div>
       )}
