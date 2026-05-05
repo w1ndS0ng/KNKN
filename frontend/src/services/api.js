@@ -8,6 +8,8 @@ const api = axios.create({
 export const getArtifact = (tokenId) =>
   api.get(`/api/artifacts/${tokenId}`).then((r) => r.data)
 
+export const getArtifacts = () => api.get('/api/artifacts').then((r) => r.data)
+
 export const claimArtifact = (tokenId, payload) =>
   api.post(`/api/artifacts/${tokenId}/claim`, payload).then((r) => r.data)
 

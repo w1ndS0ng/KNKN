@@ -2,6 +2,27 @@ const pool = require('../config/database');
 const blockchainService = require('../services/blockchainService');
 
 /**
+ * GET /api/artifacts
+ * Returns list of artifacts for the landing page.
+ */
+async function listArtifacts(req, res) {
+  try {
+    const [artifacts] = await pool.query(
+      `SELECT a.*, COUNT(o.id) AS ownershipCount
+       FROM artifacts a
+       LEFT JOIN ownerships o ON o.artifact_id = a.id
+       GROUP BY a.id
+       ORDER BY a.created_at DESC`
+    );
+
+    return res.json({ artifacts });
+  } catch (error) {
+    console.error('[ERROR] listArtifacts', error.message);
+    return res.status(500).json({ error: 'Không thể tải danh sách hiện vật' });
+  }
+}
+
+/**
  * GET /api/artifacts/:tokenId
  * Returns artifact data plus ownership/claim status.
  */
@@ -80,4 +101,4 @@ async function claimArtifact(req, res) {
   return res.status(201).json({ success: true, ownership, nft });
 }
 
-module.exports = { getArtifact, claimArtifact };
+module.exports = { listArtifacts, getArtifact, claimArtifact };

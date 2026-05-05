@@ -41,13 +41,20 @@ export default function ViewMemoriesPage() {
   const { artifact, memories, ownership } = data
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
+    <div className="max-w-4xl mx-auto px-4 py-8">
       <button
         onClick={() => navigate(`/artifact/${tokenId}`)}
         className="text-heritage-600 text-sm font-medium mb-6 flex items-center gap-1 hover:text-heritage-800"
       >
         ← Quay lại
       </button>
+
+      <div className="text-center mb-8">
+        <p className="text-xs text-heritage-500 uppercase tracking-widest font-semibold">
+          Bộ sưu tập ký ức
+        </p>
+        <div className="mt-2 h-0.5 w-20 bg-heritage-300 mx-auto rounded-full" />
+      </div>
 
       <ArtifactInfo artifact={artifact} />
 

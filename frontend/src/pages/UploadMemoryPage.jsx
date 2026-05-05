@@ -74,7 +74,7 @@ export default function UploadMemoryPage() {
   }
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-8">
+    <div className="max-w-3xl mx-auto px-4 py-8">
       {/* Back */}
       <button
         onClick={() => navigate(`/artifact/${tokenId}`)}
@@ -82,6 +82,13 @@ export default function UploadMemoryPage() {
       >
         ← Quay lại
       </button>
+
+      <div className="text-center mb-8">
+        <p className="text-xs text-heritage-500 uppercase tracking-widest font-semibold">
+          Ghi dấu kỷ niệm di sản
+        </p>
+        <div className="mt-2 h-0.5 w-20 bg-heritage-300 mx-auto rounded-full" />
+      </div>
 
       {/* Step indicator */}
       <div className="flex items-center justify-between mb-8">
@@ -116,7 +123,7 @@ export default function UploadMemoryPage() {
 
       {/* Step 0 – User info */}
       {step === 0 && (
-        <form onSubmit={handleClaim} className="space-y-4">
+        <form onSubmit={handleClaim} className="space-y-4 bg-white/90 border border-heritage-100 rounded-3xl p-6 shadow-sm">
           <h2 className="text-xl font-serif font-bold text-heritage-800 mb-2">
             Thông tin cá nhân
           </h2>
@@ -177,7 +184,7 @@ export default function UploadMemoryPage() {
 
       {/* Step 1 – Upload */}
       {step === 1 && (
-        <form onSubmit={handleUpload} className="space-y-4">
+        <form onSubmit={handleUpload} className="space-y-4 bg-white/90 border border-heritage-100 rounded-3xl p-6 shadow-sm">
           <h2 className="text-xl font-serif font-bold text-heritage-800 mb-2">
             Lưu kỷ niệm của bạn
           </h2>
@@ -219,7 +226,7 @@ export default function UploadMemoryPage() {
 
       {/* Step 2 – Done */}
       {step === 2 && (
-        <div className="text-center py-6">
+        <div className="text-center py-6 bg-white/90 border border-heritage-100 rounded-3xl p-6 shadow-sm">
           <div className="text-6xl mb-4">🎉</div>
           <h2 className="text-2xl font-serif font-bold text-heritage-800 mb-2">
             Chúc mừng!
