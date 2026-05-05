@@ -1,4 +1,5 @@
 USE knkn;
+SET NAMES utf8mb4;
 
 INSERT IGNORE INTO artifacts (id, name, description, cultural_info, image_url, location) VALUES
 (
