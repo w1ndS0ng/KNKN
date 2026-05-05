@@ -15,6 +15,11 @@ async function uploadMemories(req, res) {
     return res.status(400).json({ error: 'Vui lòng chọn ít nhất một file ảnh hoặc video' });
   }
 
+  const [artifacts] = await pool.query('SELECT id FROM artifacts WHERE id = ?', [tokenId]);
+  if (artifacts.length === 0) {
+    return res.status(404).json({ error: 'Không tìm thấy hiện vật' });
+  }
+
   if (!ownershipId) {
     return res.status(400).json({ error: 'Vui lòng cung cấp mã quyền sở hữu' });
   }
@@ -22,11 +27,6 @@ async function uploadMemories(req, res) {
   const resolvedOwnershipId = Number(ownershipId);
   if (!Number.isInteger(resolvedOwnershipId) || resolvedOwnershipId <= 0) {
     return res.status(400).json({ error: 'Mã quyền sở hữu không hợp lệ' });
-  }
-
-  const [artifacts] = await pool.query('SELECT id FROM artifacts WHERE id = ?', [tokenId]);
-  if (artifacts.length === 0) {
-    return res.status(404).json({ error: 'Không tìm thấy hiện vật' });
   }
 
   const blockchain = await blockchainService.verifyToken(tokenId);
