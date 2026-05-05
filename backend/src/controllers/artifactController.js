@@ -15,7 +15,7 @@ async function getArtifact(req, res) {
   const artifact = artifacts[0];
 
   const blockchain = await blockchainService.verifyToken(tokenId);
-  if (!blockchain.valid) {
+  if (!blockchain || !blockchain.valid) {
     return res.status(400).json({ error: 'Token không hợp lệ trên blockchain' });
   }
 
@@ -52,6 +52,11 @@ async function claimArtifact(req, res) {
   const [artifacts] = await pool.query('SELECT id FROM artifacts WHERE id = ?', [tokenId]);
   if (artifacts.length === 0) {
     return res.status(404).json({ error: 'Không tìm thấy hiện vật' });
+  }
+
+  const blockchain = await blockchainService.verifyToken(tokenId);
+  if (!blockchain || !blockchain.valid) {
+    return res.status(400).json({ error: 'Token không hợp lệ trên blockchain' });
   }
 
   const [existingOwners] = await pool.query(
