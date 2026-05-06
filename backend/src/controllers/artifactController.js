@@ -25,6 +25,7 @@ async function listArtifacts(req, res) {
 /**
  * GET /api/artifacts/:tokenId
  * Returns artifact data plus ownership/claim status.
+ * Also emits a real-time Socket.io event so display screens update instantly.
  */
 async function getArtifact(req, res) {
   const { tokenId } = req.params;
@@ -45,17 +46,25 @@ async function getArtifact(req, res) {
     [tokenId]
   );
 
+  let response;
   if (ownerships.length === 0) {
-    return res.json({ status: 'new', artifact, blockchain });
+    response = { status: 'new', artifact, blockchain };
+  } else {
+    const ownership = ownerships[0];
+    const [[{ memoriesCount }]] = await pool.query(
+      'SELECT COUNT(*) AS memoriesCount FROM memories WHERE artifact_id = ?',
+      [tokenId]
+    );
+    response = { status: 'owned', artifact, ownership, memoriesCount, blockchain };
   }
 
-  const ownership = ownerships[0];
-  const [[{ memoriesCount }]] = await pool.query(
-    'SELECT COUNT(*) AS memoriesCount FROM memories WHERE artifact_id = ?',
-    [tokenId]
-  );
+  // Emit real-time event to all display screens
+  const io = req.app.get('io');
+  if (io) {
+    io.emit('artifact:viewed', { artifact, status: response.status });
+  }
 
-  return res.json({ status: 'owned', artifact, ownership, memoriesCount, blockchain });
+  return res.json(response);
 }
 
 /**

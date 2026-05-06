@@ -5,7 +5,9 @@ CREATE TABLE IF NOT EXISTS artifacts (
   id VARCHAR(64) PRIMARY KEY,
   name VARCHAR(255) NOT NULL,
   description TEXT,
+  description_en TEXT,
   cultural_info TEXT,
+  cultural_info_en TEXT,
   image_url VARCHAR(512),
   location VARCHAR(255),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

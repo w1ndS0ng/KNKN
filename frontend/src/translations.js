@@ -85,6 +85,15 @@ const translations = {
     artifactInfo: {
       culturalInfo: 'Thông tin văn hóa ▾',
     },
+    display: {
+      displayLabel: 'Màn hình trưng bày',
+      displayTitle: 'Hiển thị hiện vật theo thời gian thực',
+      displaySubtitle: 'Khi ai đó quét QR hoặc chạm NFC, thông tin hiện vật sẽ tự động hiện ra tại đây.',
+      connected: 'Đã kết nối',
+      disconnected: 'Đang kết nối lại...',
+      waitingTitle: 'Đang chờ quét...',
+      waitingDesc: 'Mở trang này trên màn hình trưng bày. Khi khách quét QR hoặc chạm NFC vào hiện vật, thông tin sẽ hiện ra ngay tại đây.',
+    },
     gallery: {
       all: 'Tất cả',
       image: '🖼️ Ảnh',
@@ -187,6 +196,15 @@ const translations = {
     },
     artifactInfo: {
       culturalInfo: 'Cultural Information ▾',
+    },
+    display: {
+      displayLabel: 'Display Screen',
+      displayTitle: 'Real-Time Artifact Display',
+      displaySubtitle: 'When someone scans a QR code or taps NFC, artifact information will appear here automatically.',
+      connected: 'Connected',
+      disconnected: 'Reconnecting...',
+      waitingTitle: 'Waiting for scan...',
+      waitingDesc: 'Open this page on a display screen. When a visitor scans the QR code or taps NFC on an artifact, its information will appear here instantly.',
     },
     gallery: {
       all: 'All',
