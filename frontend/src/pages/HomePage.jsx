@@ -185,7 +185,8 @@ export default function HomePage() {
             {/* Nút Khám phá ngay - Primary Button */}
             <button
               onClick={() => {
-                if (primaryArtifactId) handleViewArtifact(primaryArtifactId);
+                if (primaryArtifactId)
+                  navigate(`/artifact/${primaryArtifactId}`);
               }}
               disabled={!hasArtifacts}
               className={`px-8 py-3.5 font-bold rounded-2xl shadow-lg transition-all active:scale-95 flex items-center gap-2 group ${
