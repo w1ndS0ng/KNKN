@@ -15,51 +15,81 @@ export default function ArtifactInfo({ artifact }) {
     : artifact.cultural_info
 
   return (
-    <div className="bg-white rounded-2xl shadow-md overflow-hidden">
-      {artifact.image_url && (
-        <img
-          src={artifact.image_url}
-          alt={artifact.name}
-          className="w-full h-56 object-cover"
-          onError={(e) => { e.target.style.display = 'none' }}
-        />
-      )}
-      <div className="p-6">
-        <h1 className="text-2xl font-serif font-bold text-heritage-800 mb-1">
-          {artifact.name}
-        </h1>
-        {artifact.location && (
-         <p className="text-sm text-heritage-500 mb-3 flex items-center gap-1.5">
-  <svg 
-    xmlns="http://www.w3.org/2000/svg" 
-    viewBox="0 0 24 24" 
-    fill="none" 
-    stroke="currentColor" 
-    strokeWidth="2" 
-    strokeLinecap="round" 
-    strokeLinejoin="round" 
-    className="w-3.5 h-3.5"
-  >
-    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-    <circle cx="12" cy="10" r="3" />
-  </svg>
-  <span>{artifact.location}</span>
-</p>
-        )}
-        {description && (
-          <p className="text-gray-700 mb-4 leading-relaxed">{description}</p>
-        )}
-        {culturalInfo && (
-          <details className="group">
-            <summary className="cursor-pointer text-heritage-700 font-semibold text-sm select-none">
-              {ti.culturalInfo}
-            </summary>
-            <p className="mt-2 text-gray-600 text-sm leading-relaxed">
-              {culturalInfo}
-            </p>
-          </details>
-        )}
-      </div>
+    <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-heritage-50 group">
+  {/* Khu vực hình ảnh với Overlay mờ */}
+  {artifact.image_url && (
+    <div className="relative h-64 sm:h-80 overflow-hidden">
+      <img
+        src={artifact.image_url}
+        alt={artifact.name}
+        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+        onError={(e) => { e.target.parentElement.style.display = 'none' }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
     </div>
+  )}
+
+  <div className="p-8">
+    {/* Tiêu đề và Vị trí */}
+    <header className="mb-6">
+      <h1 className="text-3xl font-serif font-bold text-heritage-900 mb-2 leading-tight">
+        {artifact.name}
+      </h1>
+      
+      {artifact.location && (
+        <div className="inline-flex items-center gap-2 px-3 py-1 bg-heritage-50 text-heritage-600 rounded-full border border-heritage-100">
+          <svg 
+            xmlns="http://www.w3.org/2000/svg" 
+            viewBox="0 0 24 24" 
+            fill="none" 
+            stroke="currentColor" 
+            strokeWidth="2.5" 
+            strokeLinecap="round" 
+            strokeLinejoin="round" 
+            className="w-3.5 h-3.5"
+          >
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <span className="text-xs font-bold uppercase tracking-wider">{artifact.location}</span>
+        </div>
+      )}
+    </header>
+
+    {/* Mô tả chính */}
+    {description && (
+      <div className="relative mb-8">
+       
+        <p className="text-gray-700 leading-relaxed italic text-lg font-serif">
+          {description}
+        </p>
+      </div>
+    )}
+
+    {/* Thông tin văn hóa (Accordion tinh tế) */}
+    {culturalInfo && (
+      <details className="group border-t border-heritage-100 pt-4">
+        <summary className="flex items-center justify-between cursor-pointer list-none">
+          <span className="text-heritage-800 font-bold text-sm uppercase tracking-widest flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 text-heritage-400">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            {ti.culturalInfo}
+          </span>
+          <span className="text-heritage-400 transition-transform duration-300 group-open:rotate-180">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </span>
+        </summary>
+        <div className="mt-4 bg-heritage-50/50 p-4 rounded-2xl border border-heritage-100">
+          <p className="text-gray-600 text-sm leading-relaxed">
+            {culturalInfo}
+          </p>
+        </div>
+      </details>
+    )}
+  </div>
+</div>
   )
 }

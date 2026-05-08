@@ -46,7 +46,8 @@ const translations = {
         "Hiện vật này chưa có chủ sở hữu. Hãy là người đầu tiên nhận sở hữu!",
       soldOutText: "Mẫu hiện vật này đã hết hàng.",
       claimBtn: "Nhận Sở Hữu",
-      ownerLabel: "Chủ sở hữu",
+      remainingLabel: "Còn lại:",
+      ownerLabel: "Chủ sở hữu gần đây",
       memoriesCount: (n) => `${n} kỷ niệm đã lưu`,
       viewMemoriesBtn: "Xem Ký Ức",
       viewSharedMemoriesBtn: "Xem ký ức được chia sẻ",
@@ -115,7 +116,7 @@ const translations = {
       forumEmpty: "Chưa có bài chia sẻ nào.",
     },
     artifactInfo: {
-      culturalInfo: "Thông tin văn hóa ▾",
+      culturalInfo: "Thông tin văn hóa",
     },
     display: {
       displayLabel: "Màn hình trưng bày",
@@ -195,7 +196,8 @@ const translations = {
         "This artifact has no owner yet. Be the first to claim ownership!",
       soldOutText: "This artifact model is sold out.",
       claimBtn: "Claim Ownership",
-      ownerLabel: "Owner",
+      remainingLabel: "Remaining:",
+      ownerLabel: "Recent owner",
       memoriesCount: (n) => `${n} ${n !== 1 ? "memories" : "memory"} saved`,
       viewMemoriesBtn: "View Memories",
       viewSharedMemoriesBtn: "View Shared Memories",
