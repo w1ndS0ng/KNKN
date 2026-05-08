@@ -32,7 +32,7 @@ export const claimArtifact = (tokenId, payload) =>
 export const uploadMemories = (tokenId, formData) =>
   api
     .post(`/api/memories/${tokenId}/upload`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 120000,
     })
     .then((r) => r.data)
 
@@ -42,7 +42,7 @@ export const getMemories = (tokenId) =>
 export const updateMemory = (memoryId, formData) =>
   api
     .put(`/api/memories/${memoryId}`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 120000,
     })
     .then((r) => r.data)
 
