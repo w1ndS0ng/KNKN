@@ -1,103 +1,117 @@
-import React, { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { claimArtifact, uploadMemories } from '../services/api'
-import MemoryUploader from '../components/MemoryUploader'
-import { useLanguage } from '../LanguageContext'
-import { useAuth } from '../AuthContext'
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { claimArtifact, uploadMemories } from "../services/api";
+import MemoryUploader from "../components/MemoryUploader";
+import { useLanguage } from "../LanguageContext";
+import { useAuth } from "../AuthContext";
 
 export default function UploadMemoryPage() {
-  const { tokenId } = useParams()
-  const navigate = useNavigate()
-  const { t } = useLanguage()
-  const { user } = useAuth()
-  const tu = t.upload
+  const { tokenId } = useParams();
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const { user } = useAuth();
+  const tu = t.upload;
 
-  const [step, setStep] = useState(0)
-  const [form, setForm] = useState({ userName: '', userPhone: '', userEmail: '' })
-  const [files, setFiles] = useState([])
-  const [caption, setCaption] = useState('')
-  const [ownership, setOwnership] = useState(null)
-  const [nft, setNft] = useState(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
+  const [step, setStep] = useState(0);
+  const [form, setForm] = useState({
+    userName: "",
+    userPhone: "",
+    userEmail: "",
+  });
+  const [files, setFiles] = useState([]);
+  const [caption, setCaption] = useState("");
+  const [ownership, setOwnership] = useState(null);
+  const [nft, setNft] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     if (!user) {
-      navigate('/login', { replace: true, state: { from: `/artifact/${tokenId}/upload` } })
+      navigate("/login", {
+        replace: true,
+        state: { from: `/artifact/${tokenId}/upload` },
+      });
     }
-  }, [navigate, tokenId, user])
+  }, [navigate, tokenId, user]);
 
   function handleFormChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value })
+    setForm({ ...form, [e.target.name]: e.target.value });
   }
 
   async function handleClaim(e) {
-    e.preventDefault()
-    setError(null)
+    e.preventDefault();
+    setError(null);
     if (!form.userName.trim() || !form.userPhone.trim()) {
-      setError(tu.namePhoneRequired)
-      return
+      setError(tu.namePhoneRequired);
+      return;
     }
-    setLoading(true)
+    setLoading(true);
     try {
       const result = await claimArtifact(tokenId, {
         userName: form.userName,
         userPhone: form.userPhone,
         userEmail: form.userEmail,
-      })
-      setOwnership(result.ownership)
-      setNft(result.nft)
-      setStep(1)
+      });
+      setOwnership(result.ownership);
+      setNft(result.nft);
+      setStep(1);
     } catch (err) {
-      setError(err.response?.data?.error || tu.claimError)
+      setError(err.response?.data?.error || tu.claimError);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
   async function handleUpload(e) {
-    e.preventDefault()
-    setError(null)
+    e.preventDefault();
+    setError(null);
     if (files.length === 0) {
-      setError(tu.noFileError)
-      return
+      setError(tu.noFileError);
+      return;
     }
-    setLoading(true)
+    setLoading(true);
     try {
-      const formData = new FormData()
-      files.forEach((f) => formData.append('files', f))
-      if (caption) formData.append('caption', caption)
-      if (ownership?.id) formData.append('ownershipId', String(ownership.id))
+      const formData = new FormData();
+      files.forEach((f) => formData.append("files", f));
+      if (caption) formData.append("caption", caption);
+      if (ownership?.id) formData.append("ownershipId", String(ownership.id));
 
-      await uploadMemories(tokenId, formData)
-      setStep(2)
+      await uploadMemories(tokenId, formData);
+      setStep(2);
     } catch (err) {
-      setError(err.response?.data?.error || tu.uploadError)
+      setError(err.response?.data?.error || tu.uploadError);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
   async function handleSkipUpload() {
-    setStep(2)
+    setStep(2);
   }
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
       {/* Back */}
-      <button
-        onClick={() => navigate(`/artifact/${tokenId}`)}
-        className="text-heritage-600 text-sm font-medium mb-6 flex items-center gap-1 hover:text-heritage-800"
-      >
-        {tu.back}
-      </button>
+      <div className="mb-4 flex items-center gap-4">
+        <BackToHome />
+        <button
+          onClick={() => navigate(`/artifact/${tokenId}`)}
+          className="text-heritage-600 text-sm font-medium mb-0 flex items-center gap-1 hover:text-heritage-800"
+        >
+          {tu.back}
+        </button>
+      </div>
 
       <div className="text-center mb-8">
         <p className="text-xs text-heritage-500 uppercase tracking-widest font-semibold">
           {tu.pageLabel}
         </p>
         <div className="mt-2 h-0.5 w-20 bg-heritage-300 mx-auto rounded-full" />
-        {user && <p className="mt-3 text-sm text-heritage-700">Đăng nhập: {user.username}</p>}
+        {user && (
+          <p className="mt-3 text-sm text-heritage-700">
+            Đăng nhập: {user.username}
+          </p>
+        )}
       </div>
 
       {/* Step indicator */}
@@ -108,18 +122,22 @@ export default function UploadMemoryPage() {
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
                   i <= step
-                    ? 'bg-heritage-600 text-white'
-                    : 'bg-heritage-100 text-heritage-400'
+                    ? "bg-heritage-600 text-white"
+                    : "bg-heritage-100 text-heritage-400"
                 }`}
               >
-                {i < step ? '✓' : i + 1}
+                {i < step ? "✓" : i + 1}
               </div>
-              <span className={`text-xs ${i <= step ? 'text-heritage-700' : 'text-gray-400'}`}>
+              <span
+                className={`text-xs ${i <= step ? "text-heritage-700" : "text-gray-400"}`}
+              >
                 {label}
               </span>
             </div>
             {i < tu.steps.length - 1 && (
-              <div className={`flex-1 h-0.5 mx-2 ${i < step ? 'bg-heritage-400' : 'bg-heritage-100'}`} />
+              <div
+                className={`flex-1 h-0.5 mx-2 ${i < step ? "bg-heritage-400" : "bg-heritage-100"}`}
+              />
             )}
           </React.Fragment>
         ))}
@@ -133,13 +151,14 @@ export default function UploadMemoryPage() {
 
       {/* Step 0 – User info */}
       {step === 0 && (
-        <form onSubmit={handleClaim} className="space-y-4 bg-white/90 border border-heritage-100 rounded-3xl p-6 shadow-sm">
+        <form
+          onSubmit={handleClaim}
+          className="space-y-4 bg-white/90 border border-heritage-100 rounded-3xl p-6 shadow-sm"
+        >
           <h2 className="text-xl font-serif font-bold text-heritage-800 mb-2">
             {tu.step0Title}
           </h2>
-          <p className="text-sm text-gray-500 mb-4">
-            {tu.step0Desc}
-          </p>
+          <p className="text-sm text-gray-500 mb-4">{tu.step0Desc}</p>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -171,7 +190,9 @@ export default function UploadMemoryPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{tu.emailLabel}</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              {tu.emailLabel}
+            </label>
             <input
               name="userEmail"
               value={form.userEmail}
@@ -194,13 +215,14 @@ export default function UploadMemoryPage() {
 
       {/* Step 1 – Upload */}
       {step === 1 && (
-        <form onSubmit={handleUpload} className="space-y-4 bg-white/90 border border-heritage-100 rounded-3xl p-6 shadow-sm">
+        <form
+          onSubmit={handleUpload}
+          className="space-y-4 bg-white/90 border border-heritage-100 rounded-3xl p-6 shadow-sm"
+        >
           <h2 className="text-xl font-serif font-bold text-heritage-800 mb-2">
             {tu.step1Title}
           </h2>
-          <p className="text-sm text-gray-500 mb-4">
-            {tu.step1Desc}
-          </p>
+          <p className="text-sm text-gray-500 mb-4">{tu.step1Desc}</p>
 
           <MemoryUploader onFilesChange={setFiles} />
 
@@ -241,17 +263,19 @@ export default function UploadMemoryPage() {
           <h2 className="text-2xl font-serif font-bold text-heritage-800 mb-2">
             {tu.doneTitle}
           </h2>
-          <p className="text-gray-600 mb-6">
-            {tu.doneDesc}
-          </p>
+          <p className="text-gray-600 mb-6">{tu.doneDesc}</p>
 
           {nft && (
             <div className="bg-heritage-50 border border-heritage-200 rounded-2xl p-5 mb-6 text-left">
               <p className="text-xs uppercase text-heritage-500 font-semibold mb-2 tracking-widest">
                 {tu.nftLabel}
               </p>
-              <p className="text-sm font-mono text-heritage-800 break-all">{nft.nftTokenId}</p>
-              <p className="text-xs text-gray-400 mt-1 font-mono break-all">{nft.nftHash}</p>
+              <p className="text-sm font-mono text-heritage-800 break-all">
+                {nft.nftTokenId}
+              </p>
+              <p className="text-xs text-gray-400 mt-1 font-mono break-all">
+                {nft.nftHash}
+              </p>
             </div>
           )}
 
@@ -264,5 +288,5 @@ export default function UploadMemoryPage() {
         </div>
       )}
     </div>
-  )
+  );
 }

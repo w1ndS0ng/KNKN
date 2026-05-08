@@ -1,22 +1,24 @@
-import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { getArtifacts } from '../services/api'
-import { useLanguage } from '../LanguageContext'
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { getArtifacts } from "../services/api";
+import { useLanguage } from "../LanguageContext";
 
 function handleArtifactImageError(event) {
-  event.currentTarget.style.display = 'none'
+  event.currentTarget.style.display = "none";
 }
 
 function ArtifactCard({ artifact, onOpen, t, lang }) {
-  const statusLabel = artifact.soldOut ? t.soldOut : t.inStock(artifact.remaining_stock)
-  const statusClass =
-    artifact.soldOut
-      ? 'bg-red-50 text-red-700 border-red-200'
-      : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+  const statusLabel = artifact.soldOut
+    ? t.soldOut
+    : t.inStock(artifact.remaining_stock);
+  const statusClass = artifact.soldOut
+    ? "bg-red-50 text-red-700 border-red-200"
+    : "bg-emerald-50 text-emerald-700 border-emerald-200";
 
-  const description = lang === 'en'
-    ? (artifact.description_en || artifact.description)
-    : artifact.description
+  const description =
+    lang === "en"
+      ? artifact.description_en || artifact.description
+      : artifact.description;
 
   return (
     <article className="bg-white/90 border border-heritage-100 rounded-3xl shadow-sm overflow-hidden flex flex-col">
@@ -29,17 +31,21 @@ function ArtifactCard({ artifact, onOpen, t, lang }) {
             onError={handleArtifactImageError}
           />
         ) : (
-          <div className="h-52 bg-heritage-100 flex items-center justify-center text-4xl">🏺</div>
+          <div className="h-52 bg-heritage-100 flex items-center justify-center text-4xl">
+            🏺
+          </div>
         )}
         <span
-          className={`absolute top-3 left-3 text-xs font-semibold px-3 py-1 rounded-full border ${statusClass}`}
+          className={`absolute top-2 right-3 left-auto inline-flex w-fit whitespace-nowrap text-xs font-semibold px-3 py-1 rounded-full border leading-none ${statusClass}`}
         >
           {statusLabel}
         </span>
       </div>
       <div className="p-5 flex flex-col gap-3 flex-1">
         <div>
-          <h3 className="text-xl font-serif font-bold text-heritage-800">{artifact.name}</h3>
+          <h3 className="text-xl font-serif font-bold text-heritage-800">
+            {artifact.name}
+          </h3>
           {artifact.location && (
             <p className="text-sm text-heritage-500 mt-1 flex items-center gap-1">
               <span>📍</span>
@@ -48,9 +54,7 @@ function ArtifactCard({ artifact, onOpen, t, lang }) {
           )}
         </div>
         {description && (
-          <p className="text-sm text-gray-600 leading-relaxed">
-            {description}
-          </p>
+          <p className="text-sm text-gray-600 leading-relaxed">{description}</p>
         )}
         <div className="mt-auto">
           <p className="text-xs text-gray-500 mb-1">
@@ -59,7 +63,9 @@ function ArtifactCard({ artifact, onOpen, t, lang }) {
           <div className="text-xs text-heritage-500 uppercase tracking-widest font-semibold">
             {t.identifier}
           </div>
-          <p className="font-mono text-sm text-heritage-700 break-all">{artifact.id}</p>
+          <p className="font-mono text-sm text-heritage-700 break-all">
+            {artifact.id}
+          </p>
         </div>
         <button
           onClick={() => onOpen(artifact.id)}
@@ -69,32 +75,32 @@ function ArtifactCard({ artifact, onOpen, t, lang }) {
         </button>
       </div>
     </article>
-  )
+  );
 }
 
 export default function HomePage() {
-  const navigate = useNavigate()
-  const { lang, t } = useLanguage()
-  const th = t.home
-  const [data, setData] = useState([])
-  const [error, setError] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const primaryArtifactId = data[0]?.id
-  const hasArtifacts = Boolean(primaryArtifactId)
-  const exampleUrl = `${window.location.origin}/artifact/<token-id>`
+  const navigate = useNavigate();
+  const { lang, t } = useLanguage();
+  const th = t.home;
+  const [data, setData] = useState([]);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const primaryArtifactId = data[0]?.id;
+  const hasArtifacts = Boolean(primaryArtifactId);
+  const exampleUrl = `${window.location.origin}/artifact/<token-id>`;
 
   useEffect(() => {
-    setLoading(true)
+    setLoading(true);
     getArtifacts()
       .then((res) => {
-        setData(res.artifacts || [])
-        setError(null)
+        setData(res.artifacts || []);
+        setError(null);
       })
       .catch((err) => {
-        setError(err.response?.data?.error || th.loadError)
+        setError(err.response?.data?.error || th.loadError);
       })
-      .finally(() => setLoading(false))
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+      .finally(() => setLoading(false));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="min-h-screen">
@@ -115,26 +121,28 @@ export default function HomePage() {
           <div className="mt-8 flex flex-wrap gap-4">
             <button
               onClick={() => {
-                if (primaryArtifactId) navigate(`/artifact/${primaryArtifactId}`)
+                if (primaryArtifactId)
+                  navigate(`/artifact/${primaryArtifactId}`);
               }}
               disabled={!hasArtifacts}
               className={`px-6 py-3 font-semibold rounded-2xl shadow-lg transition-all active:scale-95 ${
                 hasArtifacts
-                  ? 'bg-heritage-700 hover:bg-heritage-800 text-white'
-                  : 'bg-heritage-200 text-heritage-400 cursor-not-allowed'
+                  ? "bg-heritage-700 hover:bg-heritage-800 text-white"
+                  : "bg-heritage-200 text-heritage-400 cursor-not-allowed"
               }`}
             >
               {th.exploreNow}
             </button>
             <button
               onClick={() => {
-                if (primaryArtifactId) navigate(`/artifact/${primaryArtifactId}`)
+                if (primaryArtifactId)
+                  navigate(`/artifact/${primaryArtifactId}`);
               }}
               disabled={!hasArtifacts}
               className={`px-6 py-3 border font-semibold rounded-2xl transition-all ${
                 hasArtifacts
-                  ? 'border-heritage-400 text-heritage-700 hover:bg-heritage-50'
-                  : 'border-heritage-200 text-heritage-300 cursor-not-allowed'
+                  ? "border-heritage-400 text-heritage-700 hover:bg-heritage-50"
+                  : "border-heritage-200 text-heritage-300 cursor-not-allowed"
               }`}
             >
               {th.viewArtifacts}
@@ -219,5 +227,5 @@ export default function HomePage() {
         )}
       </section>
     </div>
-  )
+  );
 }
