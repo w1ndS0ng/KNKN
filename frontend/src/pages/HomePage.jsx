@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getArtifacts } from "../services/api";
 import { useLanguage } from "../LanguageContext";
+import { useAuth } from "../AuthContext";
 
 function handleArtifactImageError(event) {
   event.currentTarget.style.display = "none";
@@ -134,6 +135,7 @@ function ArtifactCard({ artifact, onOpen, t, lang }) {
 export default function HomePage() {
   const navigate = useNavigate();
   const { lang, t } = useLanguage();
+  const { user } = useAuth();
   const th = t.home;
   const [data, setData] = useState([]);
   const [error, setError] = useState(null);
@@ -141,6 +143,14 @@ export default function HomePage() {
   const primaryArtifactId = data[0]?.id;
   const hasArtifacts = Boolean(primaryArtifactId);
   const exampleUrl = `${window.location.origin}/artifact/<token-id>`;
+
+  const handleViewArtifact = (artifactId) => {
+    if (!user) {
+      navigate("/login", { state: { from: `/artifact/${artifactId}` } });
+    } else {
+      navigate(`/artifact/${artifactId}`);
+    }
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -175,8 +185,7 @@ export default function HomePage() {
             {/* Nút Khám phá ngay - Primary Button */}
             <button
               onClick={() => {
-                if (primaryArtifactId)
-                  navigate(`/artifact/${primaryArtifactId}`);
+                if (primaryArtifactId) handleViewArtifact(primaryArtifactId);
               }}
               disabled={!hasArtifacts}
               className={`px-8 py-3.5 font-bold rounded-2xl shadow-lg transition-all active:scale-95 flex items-center gap-2 group ${
@@ -201,36 +210,37 @@ export default function HomePage() {
               </svg>
             </button>
 
-            {/* Nút Xem cổ vật - Secondary Button */}
-            <button
-              onClick={() => {
-                if (primaryArtifactId)
-                  navigate(`/artifact/${primaryArtifactId}`);
-              }}
-              disabled={!hasArtifacts}
-              className={`px-8 py-3.5 border-2 font-bold rounded-2xl transition-all flex items-center gap-2 ${
-                hasArtifacts
-                  ? "border-heritage-400 text-heritage-700 hover:bg-heritage-50"
-                  : "border-heritage-200 text-heritage-300 cursor-not-allowed"
-              }`}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-4 h-4"
+            {/* Nút Xem cổ vật - Secondary Button (chỉ hiển thị khi đã đăng nhập) */}
+            {user && (
+              <button
+                onClick={() => {
+                  if (primaryArtifactId) handleViewArtifact(primaryArtifactId);
+                }}
+                disabled={!hasArtifacts}
+                className={`px-8 py-3.5 border-2 font-bold rounded-2xl transition-all flex items-center gap-2 ${
+                  hasArtifacts
+                    ? "border-heritage-400 text-heritage-700 hover:bg-heritage-50"
+                    : "border-heritage-200 text-heritage-300 cursor-not-allowed"
+                }`}
               >
-                <rect width="7" height="7" x="3" y="3" rx="1" />
-                <rect width="7" height="7" x="14" y="3" rx="1" />
-                <rect width="7" height="7" x="14" y="14" rx="1" />
-                <rect width="7" height="7" x="3" y="14" rx="1" />
-              </svg>
-              <span>{th.viewArtifacts}</span>
-            </button>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-4 h-4"
+                >
+                  <rect width="7" height="7" x="3" y="3" rx="1" />
+                  <rect width="7" height="7" x="14" y="3" rx="1" />
+                  <rect width="7" height="7" x="14" y="14" rx="1" />
+                  <rect width="7" height="7" x="3" y="14" rx="1" />
+                </svg>
+                <span>{th.viewArtifacts}</span>
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -406,7 +416,7 @@ export default function HomePage() {
               <ArtifactCard
                 key={artifact.id}
                 artifact={artifact}
-                onOpen={(id) => navigate(`/artifact/${id}`)}
+                onOpen={handleViewArtifact}
                 t={th}
                 lang={lang}
               />

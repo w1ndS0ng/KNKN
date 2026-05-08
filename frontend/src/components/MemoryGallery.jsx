@@ -91,9 +91,46 @@ export default function MemoryGallery({ memories, onUpdate, onDelete }) {
 
   if (memories.length === 0) {
     return (
-      <div className="text-center py-10 text-gray-400">
-        <p className="text-4xl mb-2">🖼️</p>
-        <p>{tg.noMemories}</p>
+      <div className="text-center py-16 px-4 border-2 border-dashed border-heritage-100 rounded-3xl bg-heritage-50/20">
+        {/* Icon minh họa trống trải - dạng nét vẽ mảnh (Fine-line) */}
+        <div className="flex justify-center mb-4">
+          <div className="relative">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-16 h-16 text-heritage-200"
+            >
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
+            {/* Một dấu hỏi nhỏ trang trí */}
+            <div className="absolute -top-1 -right-1 bg-white rounded-full p-1 shadow-sm border border-heritage-50">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                className="w-3 h-3 text-heritage-300"
+              >
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                <path d="M12 17h.01" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        {/* Văn bản thông báo */}
+      
+        <p className="text-sm text-gray-500 max-w-[240px] mx-auto leading-relaxed">
+          {tg.noMemories}
+        </p>
       </div>
     );
   }
