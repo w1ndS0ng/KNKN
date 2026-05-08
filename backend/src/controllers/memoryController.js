@@ -129,9 +129,7 @@ async function getSharedMemories(req, res) {
     return res.status(404).json({ error: 'Không tìm thấy hiện vật' });
   }
 
-  const whereSql = currentUserId
-    ? `WHERE o.artifact_id = ? AND o.user_id <> ? AND COALESCE(TRIM(o.story), '') <> ''`
-    : `WHERE o.artifact_id = ? AND COALESCE(TRIM(o.story), '') <> ''`;
+  const whereSql = `WHERE o.artifact_id = ? AND COALESCE(TRIM(o.story), '') <> ''${currentUserId ? ' AND o.user_id <> ?' : ''}`;
   const whereParams = currentUserId ? [tokenId, currentUserId] : [tokenId];
 
   const [sharedOwnerships] = await pool.query(
