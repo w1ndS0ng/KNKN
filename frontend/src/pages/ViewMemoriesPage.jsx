@@ -61,7 +61,12 @@ export default function ViewMemoriesPage() {
     )
   }
 
-  const { artifact, memories, ownership, myOwnerships } = data
+  const { artifact, memories, ownerships, myOwnerships } = data
+  const ownershipSections = ownerships.map((ownership) => ({
+    ...ownership,
+    memories: memories.filter((memory) => memory.ownership_id === ownership.id),
+    isOwnedByCurrentUser: ownership.user_id === user?.id,
+  }))
 
   async function handleUpdateMemory(memoryId, payload) {
     try {
@@ -143,45 +148,29 @@ export default function ViewMemoriesPage() {
 
       <ArtifactInfo artifact={artifact} />
 
-      {ownership && (
-        <div className="mt-4 flex items-center gap-3 bg-white border border-heritage-100 rounded-xl px-4 py-3 shadow-sm">
-          <div className="w-10 h-10 rounded-full bg-heritage-100 flex items-center justify-center text-xl">
-            🧑
-          </div>
-          <div>
-            <p className="font-semibold text-heritage-800 text-sm">{ownership.user_name}</p>
-            {ownership.nft_token_id && (
-              <p className="text-xs text-heritage-500 font-mono">{ownership.nft_token_id}</p>
-            )}
-          </div>
-          <div className="ml-auto text-right">
-            <p className="text-xs text-gray-400">
-              {new Date(ownership.owned_at).toLocaleDateString(tm.locale)}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {myOwnerships?.length > 0 && (
-        <div className="mt-6 space-y-4">
-          <h3 className="text-lg font-bold text-heritage-800">Quản lý NFT đã sở hữu</h3>
-          {myOwnerships.map((item) => (
-            <OwnershipEditor
+      <div className="mt-8">
+        <h2 className="text-xl font-serif font-bold text-heritage-800 mb-4">
+          {tm.memoriesTitle(memories.length)}
+        </h2>
+        <div className="space-y-6">
+          {ownershipSections.map((item) => (
+            <OwnershipMemorySection
               key={item.id}
               ownership={item}
               saving={storySavingId === item.id}
               onSaveStory={handleStorySave}
               onUpload={handleAddMoreMedia}
+              onUpdateMemory={handleUpdateMemory}
+              onDeleteMemory={handleDeleteMemory}
+              tm={tm}
             />
           ))}
+          {ownershipSections.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-heritage-200 bg-white px-4 py-8 text-center text-sm text-gray-400">
+              {tm.noNfts}
+            </div>
+          )}
         </div>
-      )}
-
-      <div className="mt-8">
-        <h2 className="text-xl font-serif font-bold text-heritage-800 mb-4">
-          {tm.memoriesTitle(memories.length)}
-        </h2>
-        <MemoryGallery memories={memories} onUpdate={handleUpdateMemory} onDelete={handleDeleteMemory} />
       </div>
 
       <div className="mt-10 bg-white border border-heritage-100 rounded-2xl p-4">
@@ -217,38 +206,72 @@ export default function ViewMemoriesPage() {
   )
 }
 
-function OwnershipEditor({ ownership, onSaveStory, onUpload, saving }) {
+function OwnershipMemorySection({ ownership, onSaveStory, onUpload, onUpdateMemory, onDeleteMemory, saving, tm }) {
   const [story, setStory] = useState(ownership.story || '')
 
+  useEffect(() => {
+    setStory(ownership.story || '')
+  }, [ownership.story])
+
   return (
-    <div className="bg-white border border-heritage-100 rounded-2xl p-4">
-      <p className="text-sm font-semibold text-heritage-800">NFT: {ownership.nft_token_id}</p>
-      <textarea
-        value={story}
-        onChange={(e) => setStory(e.target.value)}
-        rows={3}
-        className="w-full mt-2 border border-gray-300 rounded-xl px-3 py-2 text-sm"
-        placeholder="Viết câu chuyện của bạn về mẫu hiện vật này..."
-      />
-      <div className="flex flex-wrap gap-2 mt-2">
-        <button
-          onClick={() => onSaveStory(ownership.id, story)}
-          className="px-3 py-2 text-xs rounded-lg bg-heritage-600 text-white"
-          disabled={saving}
-        >
-          {saving ? 'Đang lưu...' : 'Lưu câu chuyện'}
-        </button>
-        <label className="px-3 py-2 text-xs rounded-lg border border-heritage-300 text-heritage-700 cursor-pointer">
-          Tải thêm ảnh/video
-          <input
-            type="file"
-            accept="image/*,video/*"
-            multiple
-            className="hidden"
-            onChange={(e) => onUpload(ownership.id, Array.from(e.target.files || []))}
-          />
-        </label>
+    <section className="bg-white border border-heritage-100 rounded-2xl p-5 shadow-sm">
+      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+        <div>
+          <p className="text-xs uppercase tracking-widest text-heritage-500 font-semibold">{tm.nftLabel}</p>
+          <p className="mt-1 text-sm font-semibold text-heritage-800">{ownership.user_name}</p>
+          {ownership.nft_token_id && (
+            <p className="mt-1 text-xs text-heritage-500 font-mono break-all">{ownership.nft_token_id}</p>
+          )}
+        </div>
+        <div className="text-sm text-gray-500 md:text-right">
+          <p>{tm.memoriesPerNft(ownership.memories.length)}</p>
+          <p className="text-xs text-gray-400 mt-1">
+            {tm.ownedSinceLabel} {new Date(ownership.owned_at).toLocaleDateString(tm.locale)}
+          </p>
+        </div>
       </div>
-    </div>
+
+      <div className="mt-4">
+        <p className="text-sm font-semibold text-heritage-800">{tm.storyLabel}</p>
+        {ownership.isOwnedByCurrentUser ? (
+          <>
+            <textarea
+              value={story}
+              onChange={(e) => setStory(e.target.value)}
+              rows={3}
+              className="w-full mt-2 border border-gray-300 rounded-xl px-3 py-2 text-sm"
+              placeholder={tm.storyPlaceholder}
+            />
+            <div className="flex flex-wrap gap-2 mt-2">
+              <button
+                onClick={() => onSaveStory(ownership.id, story)}
+                className="px-3 py-2 text-xs rounded-lg bg-heritage-600 text-white"
+                disabled={saving}
+              >
+                {saving ? tm.savingStory : tm.saveStory}
+              </button>
+              <label className="px-3 py-2 text-xs rounded-lg border border-heritage-300 text-heritage-700 cursor-pointer">
+                {tm.uploadMore}
+                <input
+                  type="file"
+                  accept="image/*,video/*"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => onUpload(ownership.id, Array.from(e.target.files || []))}
+                />
+              </label>
+            </div>
+          </>
+        ) : (
+          <p className="mt-2 text-sm text-gray-600 whitespace-pre-wrap">
+            {ownership.story || tm.noStory}
+          </p>
+        )}
+      </div>
+
+      <div className="mt-5">
+        <MemoryGallery memories={ownership.memories} onUpdate={onUpdateMemory} onDelete={onDeleteMemory} />
+      </div>
+    </section>
   )
 }

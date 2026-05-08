@@ -58,6 +58,7 @@ export default function ArtifactPage() {
   }
 
   const { status, artifact, ownership, memoriesCount, blockchain, soldOut, myOwnerships } = data
+  const alreadyOwnedByCurrentUser = (myOwnerships?.length || 0) > 0
   //const artifactUrl = `${window.location.origin}/artifact/${tokenId}`
   const BASE_URL = import.meta.env.VITE_PUBLIC_URL || window.location.origin
   const artifactUrl = `${BASE_URL}/artifact/${tokenId}#gallery`
@@ -205,10 +206,10 @@ export default function ArtifactPage() {
               </p>
               <button
                 onClick={() => navigate(user ? `/artifact/${tokenId}/upload` : '/login', user ? undefined : { state: { from: `/artifact/${tokenId}/upload` } })}
-                disabled={soldOut}
+                disabled={soldOut || alreadyOwnedByCurrentUser}
                 className="w-full py-4 bg-heritage-600 hover:bg-heritage-700 disabled:bg-heritage-300 text-white font-bold text-lg rounded-2xl shadow-lg transition-all active:scale-95"
               >
-                {ta.claimBtn}
+                {alreadyOwnedByCurrentUser ? ta.alreadyOwned : ta.claimBtn}
               </button>
             </div>
           ) : (
@@ -248,7 +249,7 @@ export default function ArtifactPage() {
               >
                 <span>📖</span> {ta.viewMemoriesBtn}
               </button>
-              {!soldOut && (
+              {!soldOut && !alreadyOwnedByCurrentUser && (
                 <button
                   onClick={() => navigate(user ? `/artifact/${tokenId}/upload` : '/login', user ? undefined : { state: { from: `/artifact/${tokenId}/upload` } })}
                   className="mt-3 w-full py-3 border border-heritage-300 text-heritage-700 font-semibold rounded-2xl"
@@ -256,9 +257,9 @@ export default function ArtifactPage() {
                   {ta.claimBtn}
                 </button>
               )}
-              {myOwnerships?.length > 0 && (
+              {alreadyOwnedByCurrentUser && (
                 <p className="mt-3 text-xs text-emerald-700 font-semibold">
-                  Bạn đang sở hữu {myOwnerships.length} NFT của hiện vật này
+                  {ta.alreadyOwnedMessage}
                 </p>
               )}
             </div>
