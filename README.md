@@ -53,7 +53,8 @@ npm run dev            # Vite dev server on :5173
 | POST | `/api/memories/:tokenId/upload` | Upload photos/videos (multipart, requires ownershipId + auth) |
 | PUT | `/api/memories/:memoryId` | Edit uploaded media/caption (owner only) |
 | DELETE | `/api/memories/:memoryId` | Delete uploaded media (owner only) |
-| GET | `/api/memories/:tokenId` | Get all memories for artifact |
+| GET | `/api/memories/:tokenId` | Get current account memories for artifact |
+| GET | `/api/memories/:tokenId/shared` | Get shared memories from other accounts |
 | GET | `/api/forum/:tokenId` | Get public forum posts |
 | POST | `/api/forum/:tokenId` | Create a forum post (auth required) |
 | GET | `/health` | Health check |

@@ -92,7 +92,7 @@ export default function ArtifactPage() {
   console.log("Token ID hiện tại:", tokenId);
   console.log("Link QR tạo ra:", memoryLink);
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
+    <div className="max-w-5xl mx-auto px-4 sm:px-5 py-6 sm:py-8">
       {/* Header */}
       <div className="text-center mb-6">
         <p className="text-xs text-heritage-500 uppercase tracking-widest font-semibold">
@@ -103,7 +103,7 @@ export default function ArtifactPage() {
 
       <ArtifactInfo artifact={artifact} />
 
-      <div className="mt-6 grid md:grid-cols-[1.1fr_0.9fr] gap-4">
+      <div className="mt-6 grid lg:grid-cols-[1.1fr_0.9fr] gap-4">
         <div className="bg-white/90 border border-heritage-100 rounded-2xl p-5 shadow-sm">
           <p className="text-xs font-semibold text-heritage-500 uppercase tracking-[0.3em]">
             {ta.activateLabel}
@@ -243,15 +243,21 @@ export default function ArtifactPage() {
                 </div>
               </div>
 
-              <button
-                onClick={() => navigate(`/artifact/${tokenId}/memories`)}
-                className="w-full py-4 bg-heritage-600 hover:bg-heritage-700 text-white font-bold text-lg rounded-2xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
-              >
-                <span>📖</span> {ta.viewMemoriesBtn}
-              </button>
-              {!soldOut && !alreadyOwnedByCurrentUser && (
-                <button
-                  onClick={() => navigate(user ? `/artifact/${tokenId}/upload` : '/login', user ? undefined : { state: { from: `/artifact/${tokenId}/upload` } })}
+               <button
+                 onClick={() => navigate(`/artifact/${tokenId}/memories`)}
+                 className="w-full py-4 bg-heritage-600 hover:bg-heritage-700 text-white font-bold text-base sm:text-lg rounded-2xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
+               >
+                 <span>📖</span> {ta.viewMemoriesBtn}
+               </button>
+               <button
+                 onClick={() => navigate(`/artifact/${tokenId}/shared-memories`)}
+                 className="mt-3 w-full py-3 border border-heritage-300 text-heritage-700 font-semibold rounded-2xl"
+               >
+                 {ta.viewSharedMemoriesBtn}
+               </button>
+               {!soldOut && !alreadyOwnedByCurrentUser && (
+                 <button
+                   onClick={() => navigate(user ? `/artifact/${tokenId}/upload` : '/login', user ? undefined : { state: { from: `/artifact/${tokenId}/upload` } })}
                   className="mt-3 w-full py-3 border border-heritage-300 text-heritage-700 font-semibold rounded-2xl"
                 >
                   {ta.claimBtn}

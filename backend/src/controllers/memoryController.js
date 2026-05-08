@@ -82,24 +82,25 @@ async function getMemories(req, res) {
     return res.status(404).json({ error: 'Không tìm thấy hiện vật' });
   }
 
-  const [memories] = await pool.query(
-    `SELECT m.*, o.user_id, o.user_name
-     FROM memories m
-     JOIN ownerships o ON o.id = m.ownership_id
-     WHERE m.artifact_id = ?
-     ORDER BY m.uploaded_at DESC`,
-    [tokenId]
-  );
+  const [myOwnerships] = currentUserId
+    ? await pool.query(
+      `SELECT id, artifact_id, user_id, user_name, user_phone, user_email, nft_hash, nft_token_id, story, owned_at
+       FROM ownerships WHERE artifact_id = ? AND user_id = ? ORDER BY owned_at DESC`,
+      [tokenId, currentUserId]
+    )
+    : [[]];
 
-  const [ownerships] = await pool.query(
-    `SELECT id, artifact_id, user_id, user_name, user_phone, user_email, nft_hash, nft_token_id, story, owned_at
-     FROM ownerships WHERE artifact_id = ? ORDER BY owned_at DESC`,
-    [tokenId]
-  );
-
-  const myOwnerships = currentUserId
-    ? ownerships.filter((item) => item.user_id === currentUserId)
-    : [];
+  const ownershipIds = myOwnerships.map((item) => item.id);
+  const [memories] = ownershipIds.length
+    ? await pool.query(
+      `SELECT m.*, o.user_id, o.user_name
+       FROM memories m
+       JOIN ownerships o ON o.id = m.ownership_id
+       WHERE m.artifact_id = ? AND m.ownership_id IN (?)
+       ORDER BY m.uploaded_at DESC`,
+      [tokenId, ownershipIds]
+    )
+    : [[]];
 
   const mappedMemories = memories.map((memory) => ({
     ...memory,
@@ -109,9 +110,54 @@ async function getMemories(req, res) {
   return res.json({
     artifact: artifacts[0],
     memories: mappedMemories,
-    ownership: ownerships[0] || null,
-    ownerships,
+    ownership: myOwnerships[0] || null,
+    ownerships: myOwnerships,
     myOwnerships,
+  });
+}
+
+/**
+ * GET /api/memories/:tokenId/shared
+ * Returns only shared memories from other accounts.
+ */
+async function getSharedMemories(req, res) {
+  const { tokenId } = req.params;
+  const currentUserId = req.user?.id || null;
+
+  const [artifacts] = await pool.query('SELECT * FROM artifacts WHERE id = ?', [tokenId]);
+  if (artifacts.length === 0) {
+    return res.status(404).json({ error: 'Không tìm thấy hiện vật' });
+  }
+
+  const whereSql = currentUserId
+    ? `WHERE o.artifact_id = ? AND o.user_id <> ? AND COALESCE(TRIM(o.story), '') <> ''`
+    : `WHERE o.artifact_id = ? AND COALESCE(TRIM(o.story), '') <> ''`;
+  const whereParams = currentUserId ? [tokenId, currentUserId] : [tokenId];
+
+  const [sharedOwnerships] = await pool.query(
+    `SELECT id, artifact_id, user_id, user_name, nft_hash, nft_token_id, story, owned_at
+     FROM ownerships o
+     ${whereSql}
+     ORDER BY o.owned_at DESC`,
+    whereParams
+  );
+
+  const ownershipIds = sharedOwnerships.map((item) => item.id);
+  const [memories] = ownershipIds.length
+    ? await pool.query(
+      `SELECT m.*, o.user_id, o.user_name
+       FROM memories m
+       JOIN ownerships o ON o.id = m.ownership_id
+       WHERE m.artifact_id = ? AND m.ownership_id IN (?)
+       ORDER BY m.uploaded_at DESC`,
+      [tokenId, ownershipIds]
+    )
+    : [[]];
+
+  return res.json({
+    artifact: artifacts[0],
+    ownerships: sharedOwnerships,
+    memories: memories.map((memory) => ({ ...memory, canEdit: false })),
   });
 }
 
@@ -181,4 +227,4 @@ async function deleteMemoryById(req, res) {
   return res.json({ success: true });
 }
 
-module.exports = { uploadMemories, getMemories, updateMemory, deleteMemoryById };
+module.exports = { uploadMemories, getMemories, getSharedMemories, updateMemory, deleteMemoryById };
