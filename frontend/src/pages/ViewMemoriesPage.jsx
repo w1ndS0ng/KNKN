@@ -211,7 +211,7 @@ function OwnershipMemorySection({ ownership, onSaveStory, onUpload, onUpdateMemo
 
   useEffect(() => {
     setStory(ownership.story || '')
-  }, [ownership.story])
+  }, [ownership.id, ownership.story])
 
   return (
     <section className="bg-white border border-heritage-100 rounded-2xl p-5 shadow-sm">

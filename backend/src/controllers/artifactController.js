@@ -136,11 +136,11 @@ async function claimArtifact(req, res) {
       return res.status(409).json({ error: 'Hiện vật đã hết hàng' });
     }
 
-    const [lockedOwnerships] = await connection.query(
+    const [existingOwnerships] = await connection.query(
       'SELECT id FROM ownerships WHERE artifact_id = ? AND user_id = ? LIMIT 1',
       [tokenId, userId]
     );
-    if (lockedOwnerships.length > 0) {
+    if (existingOwnerships.length > 0) {
       await connection.rollback();
       return res.status(409).json({ error: 'Mỗi tài khoản chỉ có thể sở hữu 1 NFT cho mẫu hiện vật này' });
     }
@@ -163,6 +163,7 @@ async function claimArtifact(req, res) {
     return res.status(201).json({ success: true, ownership, nft });
   } catch (error) {
     await connection.rollback();
+    // Fallback for concurrent requests that race between the ownership check and insert.
     if (error.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ error: 'Mỗi tài khoản chỉ có thể sở hữu 1 NFT cho mẫu hiện vật này' });
     }
