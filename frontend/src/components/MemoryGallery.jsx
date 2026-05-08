@@ -39,7 +39,7 @@ function MediaItem({ memory, tg, onUpdate, onDelete }) {
               onClick={() => onUpdate(memory.id, { caption })}
               className="px-3 py-1 text-xs rounded-lg bg-heritage-600 text-white"
             >
-              Lưu chữ
+              Ký bút
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
