@@ -1,13 +1,15 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { claimArtifact, uploadMemories } from '../services/api'
 import MemoryUploader from '../components/MemoryUploader'
 import { useLanguage } from '../LanguageContext'
+import { useAuth } from '../AuthContext'
 
 export default function UploadMemoryPage() {
   const { tokenId } = useParams()
   const navigate = useNavigate()
   const { t } = useLanguage()
+  const { user } = useAuth()
   const tu = t.upload
 
   const [step, setStep] = useState(0)
@@ -18,6 +20,12 @@ export default function UploadMemoryPage() {
   const [nft, setNft] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+
+  useEffect(() => {
+    if (!user) {
+      navigate('/login', { replace: true, state: { from: `/artifact/${tokenId}/upload` } })
+    }
+  }, [navigate, tokenId, user])
 
   function handleFormChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -89,6 +97,7 @@ export default function UploadMemoryPage() {
           {tu.pageLabel}
         </p>
         <div className="mt-2 h-0.5 w-20 bg-heritage-300 mx-auto rounded-full" />
+        {user && <p className="mt-3 text-sm text-heritage-700">Đăng nhập: {user.username}</p>}
       </div>
 
       {/* Step indicator */}

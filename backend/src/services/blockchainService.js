@@ -25,7 +25,7 @@ async function mintNFT(tokenId, userInfo) {
     .digest('hex');
   return {
     nftHash,
-    nftTokenId: 'NFT-' + tokenId.slice(0, 8).toUpperCase(),
+    nftTokenId: `NFT-${tokenId.slice(0, 8).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`,
   };
 }
 

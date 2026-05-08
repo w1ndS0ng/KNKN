@@ -1,6 +1,6 @@
 # KNKN – Di Sản Văn Hóa / Cultural Heritage Souvenir System
 
-A full-stack NFC-based cultural heritage system. Tourists tap a physical artifact's NFC chip → browser opens `/artifact/{tokenId}` → they can claim ownership and upload memories, which are stored alongside a mocked NFT on the blockchain.
+A full-stack NFC-based cultural heritage system. Tourists tap a physical artifact's NFC chip → browser opens `/artifact/{tokenId}` → they can log in, claim limited-stock ownerships, upload/edit memories, and share stories in a forum.
 
 ## Tech Stack
 | Layer | Technology |
@@ -45,10 +45,22 @@ npm run dev            # Vite dev server on :5173
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/artifacts/:tokenId` | Get artifact + claim status |
-| POST | `/api/artifacts/:tokenId/claim` | Claim ownership + mint NFT |
-| POST | `/api/memories/:tokenId/upload` | Upload photos/videos (multipart, yêu cầu ownershipId) |
+| POST | `/api/artifacts/:tokenId/claim` | Claim ownership + mint NFT (auth required) |
+| POST | `/api/auth/login` | Login user |
+| GET | `/api/auth/me` | Get current user (auth required) |
+| GET | `/api/ownerships/me` | Get current user's NFTs |
+| PATCH | `/api/ownerships/:ownershipId/story` | Update owner story |
+| POST | `/api/memories/:tokenId/upload` | Upload photos/videos (multipart, requires ownershipId + auth) |
+| PUT | `/api/memories/:memoryId` | Edit uploaded media/caption (owner only) |
+| DELETE | `/api/memories/:memoryId` | Delete uploaded media (owner only) |
 | GET | `/api/memories/:tokenId` | Get all memories for artifact |
+| GET | `/api/forum/:tokenId` | Get public forum posts |
+| POST | `/api/forum/:tokenId` | Create a forum post (auth required) |
 | GET | `/health` | Health check |
+
+## Default Accounts
+- `test` / `123456`
+- `test2` / `7891011`
 
 ## Sample Artifacts (pre-seeded)
 | Token ID | Name |

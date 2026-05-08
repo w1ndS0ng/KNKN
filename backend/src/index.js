@@ -11,6 +11,9 @@ const fs = require('fs');
 
 const artifactRoutes = require('./routes/artifactRoutes');
 const memoryRoutes = require('./routes/memoryRoutes');
+const authRoutes = require('./routes/authRoutes');
+const ownershipRoutes = require('./routes/ownershipRoutes');
+const forumRoutes = require('./routes/forumRoutes');
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -70,6 +73,9 @@ app.use('/uploads', express.static(uploadDir));
 // API Routes
 app.use('/api/artifacts', apiLimiter, artifactRoutes);
 app.use('/api/memories', uploadLimiter, memoryRoutes);
+app.use('/api/auth', apiLimiter, authRoutes);
+app.use('/api/ownerships', apiLimiter, ownershipRoutes);
+app.use('/api/forum', apiLimiter, forumRoutes);
 
 // Health check
 app.get('/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
