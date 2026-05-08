@@ -1,6 +1,9 @@
 const crypto = require('crypto');
 
-const SECRET = process.env.AUTH_SECRET || 'knkn-dev-secret';
+const SECRET = process.env.AUTH_SECRET;
+if (!SECRET) {
+  throw new Error('AUTH_SECRET is required. Please set it in environment variables.');
+}
 
 function base64url(input) {
   return Buffer.from(input)
