@@ -1,12 +1,11 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { useLanguage } from '../LanguageContext'
+import { resolveMediaUrl } from '../services/api'
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001'
-
-function MediaItem({ memory, tg }) {
-  const src = memory.file_url.startsWith('http')
-    ? memory.file_url
-    : `${API_BASE}${memory.file_url}`
+function MediaItem({ memory, tg, onUpdate, onDelete }) {
+  const src = resolveMediaUrl(memory.file_url)
+  const [caption, setCaption] = useState(memory.caption || '')
+  const fileInputRef = useRef(null)
 
   return (
     <div className="rounded-xl overflow-hidden shadow-md bg-white">
@@ -26,11 +25,56 @@ function MediaItem({ memory, tg }) {
       <p className="px-3 pb-2 text-xs text-gray-400">
         {new Date(memory.uploaded_at).toLocaleString(tg.locale)}
       </p>
+      {memory.canEdit && (
+        <div className="px-3 pb-3 space-y-2">
+          <textarea
+            value={caption}
+            onChange={(e) => setCaption(e.target.value)}
+            rows={2}
+            className="w-full border border-gray-300 rounded-lg px-2 py-1 text-sm"
+            placeholder="Chỉnh sửa chú thích..."
+          />
+          <div className="flex gap-2">
+            <button
+              onClick={() => onUpdate(memory.id, { caption })}
+              className="px-3 py-1 text-xs rounded-lg bg-heritage-600 text-white"
+            >
+              Lưu chữ
+            </button>
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="px-3 py-1 text-xs rounded-lg border border-heritage-300 text-heritage-700"
+            >
+              Đổi file
+            </button>
+            <button
+              onClick={() => onDelete(memory.id)}
+              className="px-3 py-1 text-xs rounded-lg border border-red-300 text-red-700"
+            >
+              Xóa
+            </button>
+          </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*,video/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              if (!file) return
+              const formData = new FormData()
+              formData.append('file', file)
+              formData.append('caption', caption)
+              onUpdate(memory.id, formData)
+            }}
+          />
+        </div>
+      )}
     </div>
   )
 }
 
-export default function MemoryGallery({ memories }) {
+export default function MemoryGallery({ memories, onUpdate, onDelete }) {
   const { t } = useLanguage()
   const tg = t.gallery
   const [filter, setFilter] = useState('all')
@@ -70,7 +114,7 @@ export default function MemoryGallery({ memories }) {
       </div>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {filtered.map((m) => (
-          <MediaItem key={m.id} memory={m} tg={tg} />
+          <MediaItem key={m.id} memory={m} tg={tg} onUpdate={onUpdate} onDelete={onDelete} />
         ))}
       </div>
     </div>

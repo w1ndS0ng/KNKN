@@ -8,11 +8,11 @@ function handleArtifactImageError(event) {
 }
 
 function ArtifactCard({ artifact, onOpen, t, lang }) {
-  const statusLabel = artifact.ownershipCount > 0 ? t.registered : t.noOwner
+  const statusLabel = artifact.soldOut ? t.soldOut : t.inStock(artifact.remaining_stock)
   const statusClass =
-    artifact.ownershipCount > 0
-      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-      : 'bg-amber-50 text-amber-700 border-amber-200'
+    artifact.soldOut
+      ? 'bg-red-50 text-red-700 border-red-200'
+      : 'bg-emerald-50 text-emerald-700 border-emerald-200'
 
   const description = lang === 'en'
     ? (artifact.description_en || artifact.description)
@@ -53,6 +53,9 @@ function ArtifactCard({ artifact, onOpen, t, lang }) {
           </p>
         )}
         <div className="mt-auto">
+          <p className="text-xs text-gray-500 mb-1">
+            {t.stock(artifact.remaining_stock, artifact.total_supply)}
+          </p>
           <div className="text-xs text-heritage-500 uppercase tracking-widest font-semibold">
             {t.identifier}
           </div>

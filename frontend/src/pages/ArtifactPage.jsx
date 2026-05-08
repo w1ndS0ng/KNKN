@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { getArtifact } from '../services/api'
 import ArtifactInfo from '../components/ArtifactInfo'
 import { useLanguage } from '../LanguageContext'
+import { useAuth } from '../AuthContext'
 
 const QR_SIZE = 220
 const QR_BASE_URL = 'https://api.qrserver.com/v1/create-qr-code/'
@@ -13,6 +14,7 @@ export default function ArtifactPage() {
   const { tokenId } = useParams()
   const navigate = useNavigate()
   const { t } = useLanguage()
+  const { user } = useAuth()
   const ta = t.artifact
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
@@ -55,7 +57,7 @@ export default function ArtifactPage() {
     )
   }
 
-  const { status, artifact, ownership, memoriesCount, blockchain } = data
+  const { status, artifact, ownership, memoriesCount, blockchain, soldOut, myOwnerships } = data
   //const artifactUrl = `${window.location.origin}/artifact/${tokenId}`
   const BASE_URL = import.meta.env.VITE_PUBLIC_URL || window.location.origin
   const artifactUrl = `${BASE_URL}/artifact/${tokenId}#gallery`
@@ -197,10 +199,14 @@ export default function ArtifactPage() {
         <div className="mt-8">
           {status === 'new' ? (
             <div className="text-center">
-              <p className="text-gray-500 mb-5 text-sm">{ta.noOwnerText}</p>
+              <p className="text-gray-500 mb-3 text-sm">{soldOut ? ta.soldOutText : ta.noOwnerText}</p>
+              <p className="text-xs text-heritage-600 mb-5">
+                Còn lại: {artifact.remaining_stock}/{artifact.total_supply}
+              </p>
               <button
-                onClick={() => navigate(`/artifact/${tokenId}/upload`)}
-                className="w-full py-4 bg-heritage-600 hover:bg-heritage-700 text-white font-bold text-lg rounded-2xl shadow-lg transition-all active:scale-95"
+                onClick={() => navigate(user ? `/artifact/${tokenId}/upload` : '/login', user ? undefined : { state: { from: `/artifact/${tokenId}/upload` } })}
+                disabled={soldOut}
+                className="w-full py-4 bg-heritage-600 hover:bg-heritage-700 disabled:bg-heritage-300 text-white font-bold text-lg rounded-2xl shadow-lg transition-all active:scale-95"
               >
                 {ta.claimBtn}
               </button>
@@ -218,6 +224,9 @@ export default function ArtifactPage() {
                     </p>
                   )}
                   <p className="text-xs text-gray-400 mt-2">✨ {ta.memoriesCount(memoriesCount)}</p>
+                  <p className="text-xs text-heritage-600 mt-1">
+                    Còn lại: {artifact.remaining_stock}/{artifact.total_supply}
+                  </p>
                 </div>
 
                 {/* QR Code Ký ức - Đã sửa lỗi dẫn về trang chủ */}
@@ -239,6 +248,19 @@ export default function ArtifactPage() {
               >
                 <span>📖</span> {ta.viewMemoriesBtn}
               </button>
+              {!soldOut && (
+                <button
+                  onClick={() => navigate(user ? `/artifact/${tokenId}/upload` : '/login', user ? undefined : { state: { from: `/artifact/${tokenId}/upload` } })}
+                  className="mt-3 w-full py-3 border border-heritage-300 text-heritage-700 font-semibold rounded-2xl"
+                >
+                  {ta.claimBtn}
+                </button>
+              )}
+              {myOwnerships?.length > 0 && (
+                <p className="mt-3 text-xs text-emerald-700 font-semibold">
+                  Bạn đang sở hữu {myOwnerships.length} NFT của hiện vật này
+                </p>
+              )}
             </div>
           )}
       </div>

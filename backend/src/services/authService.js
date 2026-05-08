@@ -1,0 +1,45 @@
+const crypto = require('crypto');
+
+const SECRET = process.env.AUTH_SECRET || 'knkn-dev-secret';
+
+function base64url(input) {
+  return Buffer.from(input)
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
+}
+
+function sign(data) {
+  return crypto
+    .createHmac('sha256', SECRET)
+    .update(data)
+    .digest('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
+}
+
+function createToken(payload, expiresInSeconds = 7 * 24 * 60 * 60) {
+  const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
+  const body = base64url(JSON.stringify({ ...payload, exp }));
+  const signature = sign(body);
+  return `${body}.${signature}`;
+}
+
+function verifyToken(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+  const [body, signature] = token.split('.');
+  if (!body || !signature) return null;
+  if (sign(body) !== signature) return null;
+  try {
+    const normalized = body.replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(Buffer.from(normalized, 'base64').toString('utf8'));
+    if (!payload.exp || payload.exp < Math.floor(Date.now() / 1000)) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+module.exports = { createToken, verifyToken };
