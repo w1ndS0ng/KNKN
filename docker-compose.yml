@@ -34,6 +34,7 @@ services:
       PORT: 3001
       UPLOAD_DIR: /app/uploads
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      AUTH_SECRET: ${AUTH_SECRET:-}
     volumes:
       - ./backend/uploads:/app/uploads
     depends_on:

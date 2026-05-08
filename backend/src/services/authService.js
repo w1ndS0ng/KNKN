@@ -1,6 +1,12 @@
 const crypto = require('crypto');
 
-const SECRET = process.env.AUTH_SECRET;
+let SECRET = process.env.AUTH_SECRET;
+if (!SECRET && process.env.NODE_ENV !== 'production') {
+  SECRET = crypto.randomBytes(32).toString('hex');
+  console.warn(
+    'AUTH_SECRET not set; generated a random value for single-instance development. Sessions will reset on restart.'
+  );
+}
 if (!SECRET) {
   throw new Error('AUTH_SECRET is required. Please set it in environment variables.');
 }
