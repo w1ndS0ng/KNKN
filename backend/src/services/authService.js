@@ -1,6 +1,8 @@
 const crypto = require('crypto');
 
-const SECRET = process.env.AUTH_SECRET;
+const SECRET =
+  process.env.AUTH_SECRET ||
+  (process.env.NODE_ENV === 'production' ? null : 'knkn_dev_secret_change_me');
 if (!SECRET) {
   throw new Error('AUTH_SECRET is required. Please set it in environment variables.');
 }
