@@ -24,35 +24,88 @@ function AuthBar() {
   const navigate = useNavigate();
   if (loading) return null;
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 flex flex-wrap justify-end gap-2 sm:gap-3 items-center">
-      {user ? (
-        <>
-          <Link
-            to="/my-nfts"
-            className="text-sm border border-heritage-300 px-3 py-1 rounded-lg text-heritage-700"
-          >
-            NFT của tôi
-          </Link>
-          <span className="text-sm text-heritage-700">👤 {user.username}</span>
-          <button
-            onClick={() => {
-              logout();
-              navigate("/");
-            }}
-            className="text-sm border border-heritage-300 px-3 py-1 rounded-lg text-heritage-700"
-          >
-            Đăng xuất
-          </button>
-        </>
-      ) : (
-        <Link
-          to="/login"
-          className="text-sm border border-heritage-300 px-3 py-1 rounded-lg text-heritage-700"
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 flex flex-wrap justify-end gap-2 sm:gap-4 items-center">
+  {user ? (
+    <>
+      {/* Link NFT của tôi */}
+      <Link
+        to="/my-nfts"
+        className="text-sm flex items-center gap-1.5 border border-heritage-300 px-3 py-1.5 rounded-lg text-heritage-700 hover:bg-heritage-50 transition-colors group"
+      >
+        <svg 
+          xmlns="http://www.w3.org/2000/svg" 
+          viewBox="0 0 24 24" 
+          fill="none" 
+          stroke="currentColor" 
+          strokeWidth="2" 
+          strokeLinecap="round" 
+          strokeLinejoin="round" 
+          className="w-4 h-4 text-heritage-500 group-hover:rotate-12 transition-transform"
         >
-          Đăng nhập
-        </Link>
-      )}
-    </div>
+          <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+        </svg>
+        <span className="font-medium">NFT của tôi</span>
+      </Link>
+
+      {/* Thông tin User */}
+      <div className="flex items-center gap-1.5 px-2 py-1 bg-heritage-100 rounded-full border border-heritage-200">
+        <div className="w-5 h-5 rounded-full bg-heritage-600 flex items-center justify-center text-[10px] text-white">
+          {user.username?.charAt(0).toUpperCase()}
+        </div>
+        <span className="text-sm font-semibold text-heritage-800 pr-1">
+          {user.username}
+        </span>
+      </div>
+
+      {/* Nút Đăng xuất */}
+      <button
+        onClick={() => {
+          logout();
+          navigate("/");
+        }}
+        className="text-sm flex items-center gap-1.5 border border-red-100 px-3 py-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
+      >
+        <svg 
+          xmlns="http://www.w3.org/2000/svg" 
+          viewBox="0 0 24 24" 
+          fill="none" 
+          stroke="currentColor" 
+          strokeWidth="2" 
+          strokeLinecap="round" 
+          strokeLinejoin="round" 
+          className="w-4 h-4"
+        >
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" x2="9" y1="12" y2="12" />
+        </svg>
+        <span>Đăng xuất</span>
+      </button>
+    </>
+  ) : (
+    /* Nút Đăng nhập khi chưa có user */
+    <Link
+      to="/login"
+      className="text-sm flex items-center gap-1.5 bg-heritage-600 px-4 py-2 rounded-xl text-white hover:bg-heritage-700 shadow-sm transition-all active:scale-95"
+    >
+      <svg 
+        xmlns="http://www.w3.org/2000/svg" 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        strokeWidth="2.5" 
+        strokeLinecap="round" 
+        strokeLinejoin="round" 
+        className="w-4 h-4"
+      >
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+        <polyline points="10 17 15 12 10 7" />
+        <line x1="15" x2="3" y1="12" y2="12" />
+      </svg>
+      <span className="font-bold">Đăng nhập</span>
+    </Link>
+  )}
+</div>
   );
 }
 
