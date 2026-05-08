@@ -259,7 +259,7 @@ export default function ArtifactPage() {
               )}
               {alreadyOwnedByCurrentUser && (
                 <p className="mt-3 text-xs text-emerald-700 font-semibold">
-                  {ta.alreadyOwnedMessage}
+                  {ta.alreadyOwnedMessage(myOwnerships.length)}
                 </p>
               )}
             </div>

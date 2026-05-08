@@ -61,7 +61,7 @@ export default function ViewMemoriesPage() {
     )
   }
 
-  const { artifact, memories, ownerships, myOwnerships } = data
+  const { artifact, memories, ownerships = [], myOwnerships } = data
   const ownershipSections = ownerships.map((ownership) => ({
     ...ownership,
     memories: memories.filter((memory) => memory.ownership_id === ownership.id),
