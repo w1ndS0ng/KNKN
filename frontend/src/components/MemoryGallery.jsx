@@ -112,7 +112,7 @@ export default function MemoryGallery({ memories, onUpdate, onDelete }) {
         ))}
         <span className="ml-auto text-sm text-gray-400 self-center">{tg.count(filtered.length)}</span>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((m) => (
           <MediaItem key={m.id} memory={m} tg={tg} onUpdate={onUpdate} onDelete={onDelete} />
         ))}

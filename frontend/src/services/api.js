@@ -39,6 +39,9 @@ export const uploadMemories = (tokenId, formData) =>
 export const getMemories = (tokenId) =>
   api.get(`/api/memories/${tokenId}`).then((r) => r.data)
 
+export const getSharedMemories = (tokenId) =>
+  api.get(`/api/memories/${tokenId}/shared`).then((r) => r.data)
+
 export const updateMemory = (memoryId, formData) =>
   api
     .put(`/api/memories/${memoryId}`, formData, {

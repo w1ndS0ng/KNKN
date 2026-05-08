@@ -4,6 +4,7 @@ import HomePage from './pages/HomePage'
 import ArtifactPage from './pages/ArtifactPage'
 import UploadMemoryPage from './pages/UploadMemoryPage'
 import ViewMemoriesPage from './pages/ViewMemoriesPage'
+import SharedMemoriesPage from './pages/SharedMemoriesPage'
 import DisplayPage from './pages/DisplayPage'
 import LoginPage from './pages/LoginPage'
 import MyNftsPage from './pages/MyNftsPage'
@@ -15,7 +16,7 @@ function AuthBar() {
   const { user, loading, logout } = useAuth()
   if (loading) return null
   return (
-    <div className="max-w-6xl mx-auto px-6 pt-4 flex justify-end gap-3 items-center">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 flex flex-wrap justify-end gap-2 sm:gap-3 items-center">
       {user ? (
         <>
           <Link to="/my-nfts" className="text-sm border border-heritage-300 px-3 py-1 rounded-lg text-heritage-700">
@@ -49,6 +50,7 @@ export default function App() {
               <Route path="/artifact/:tokenId" element={<ArtifactPage />} />
               <Route path="/artifact/:tokenId/upload" element={<UploadMemoryPage />} />
               <Route path="/artifact/:tokenId/memories" element={<ViewMemoriesPage />} />
+              <Route path="/artifact/:tokenId/shared-memories" element={<SharedMemoriesPage />} />
               <Route path="/my-nfts" element={<MyNftsPage />} />
               <Route path="/display" element={<DisplayPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />

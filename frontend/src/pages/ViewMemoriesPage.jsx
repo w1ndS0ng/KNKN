@@ -131,7 +131,7 @@ export default function ViewMemoriesPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="max-w-5xl mx-auto px-4 sm:px-5 py-6 sm:py-8">
       <button
         onClick={() => navigate(`/artifact/${tokenId}`)}
         className="text-heritage-600 text-sm font-medium mb-6 flex items-center gap-1 hover:text-heritage-800"
@@ -149,9 +149,17 @@ export default function ViewMemoriesPage() {
       <ArtifactInfo artifact={artifact} />
 
       <div className="mt-8">
-        <h2 className="text-xl font-serif font-bold text-heritage-800 mb-4">
-          {tm.memoriesTitle(memories.length)}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 className="text-xl font-serif font-bold text-heritage-800">
+            {tm.memoriesTitle(memories.length)}
+          </h2>
+          <button
+            onClick={() => navigate(`/artifact/${tokenId}/shared-memories`)}
+            className="px-3 py-2 text-xs sm:text-sm rounded-xl border border-heritage-300 text-heritage-700 hover:bg-heritage-50"
+          >
+            {tm.viewSharedMemories}
+          </button>
+        </div>
         <div className="space-y-6">
           {ownershipSections.map((item) => (
             <OwnershipMemorySection
@@ -167,7 +175,7 @@ export default function ViewMemoriesPage() {
           ))}
           {ownershipSections.length === 0 && (
             <div className="rounded-2xl border border-dashed border-heritage-200 bg-white px-4 py-8 text-center text-sm text-gray-400">
-              {tm.noNfts}
+              {tm.noOwnMemories}
             </div>
           )}
         </div>
