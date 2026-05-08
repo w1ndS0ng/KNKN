@@ -120,8 +120,6 @@ async function claimArtifact(req, res) {
     return res.status(400).json({ error: 'Token không hợp lệ trên blockchain' });
   }
 
-  const nft = await blockchainService.mintNFT(tokenId, { userName, userPhone, userEmail });
-
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
@@ -137,6 +135,17 @@ async function claimArtifact(req, res) {
       await connection.rollback();
       return res.status(409).json({ error: 'Hiện vật đã hết hàng' });
     }
+
+    const [existingOwnerships] = await connection.query(
+      'SELECT id FROM ownerships WHERE artifact_id = ? AND user_id = ? LIMIT 1',
+      [tokenId, userId]
+    );
+    if (existingOwnerships.length > 0) {
+      await connection.rollback();
+      return res.status(409).json({ error: 'Mỗi tài khoản chỉ có thể sở hữu 1 NFT cho mẫu hiện vật này' });
+    }
+
+    const nft = await blockchainService.mintNFT(tokenId, { userName, userPhone, userEmail });
 
     const [result] = await connection.query(
       `INSERT INTO ownerships (artifact_id, user_id, user_name, user_phone, user_email, nft_hash, nft_token_id)
@@ -154,6 +163,10 @@ async function claimArtifact(req, res) {
     return res.status(201).json({ success: true, ownership, nft });
   } catch (error) {
     await connection.rollback();
+    // Fallback for concurrent requests that race between the ownership check and insert.
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'Mỗi tài khoản chỉ có thể sở hữu 1 NFT cho mẫu hiện vật này' });
+    }
     throw error;
   } finally {
     connection.release();

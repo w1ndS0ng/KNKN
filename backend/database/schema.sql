@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS ownerships (
   nft_token_id VARCHAR(255) UNIQUE,
   story TEXT,
   owned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY unique_user_artifact_ownership (artifact_id, user_id),
   FOREIGN KEY (artifact_id) REFERENCES artifacts(id),
   FOREIGN KEY (user_id) REFERENCES users(id)
 );
