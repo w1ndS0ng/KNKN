@@ -61,7 +61,7 @@ const apiLimiter = rateLimit({
 
 const uploadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: 40,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Quá nhiều lần tải lên, vui lòng thử lại sau.' },
