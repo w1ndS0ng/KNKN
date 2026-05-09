@@ -6,16 +6,22 @@ const interactionLogFile = path.join(logsDir, 'api-interactions.txt');
 const errorLogFile = path.join(logsDir, 'system-errors.txt');
 
 const SENSITIVE_KEY_REGEX = /(password|token|authorization)/i;
+let writeQueue = Promise.resolve();
 
 function ensureLogFiles() {
-  fs.mkdirSync(logsDir, { recursive: true });
+  try {
+    fs.mkdirSync(logsDir, { recursive: true });
 
-  if (!fs.existsSync(interactionLogFile)) {
-    fs.writeFileSync(interactionLogFile, '', 'utf8');
-  }
+    if (!fs.existsSync(interactionLogFile)) {
+      fs.writeFileSync(interactionLogFile, '', 'utf8');
+    }
 
-  if (!fs.existsSync(errorLogFile)) {
-    fs.writeFileSync(errorLogFile, '', 'utf8');
+    if (!fs.existsSync(errorLogFile)) {
+      fs.writeFileSync(errorLogFile, '', 'utf8');
+    }
+  } catch (error) {
+    console.error('[LOG_INIT_ERROR]', error.message);
+    throw new Error('Không thể khởi tạo thư mục hoặc file log');
   }
 }
 
@@ -23,7 +29,7 @@ function sanitizeValue(value) {
   if (value == null) return value;
 
   if (Buffer.isBuffer(value)) {
-    return `[Buffer ${value.length} bytes]`;
+    return '[Buffer]';
   }
 
   if (Array.isArray(value)) {
@@ -53,11 +59,11 @@ function normalizeResponseBody(body) {
 
 function appendLine(filePath, data) {
   const line = `${JSON.stringify(data)}\n`;
-  fs.appendFile(filePath, line, (err) => {
-    if (err) {
+  writeQueue = writeQueue
+    .then(() => fs.promises.appendFile(filePath, line, 'utf8'))
+    .catch((err) => {
       console.error('[LOG_ERROR]', err.message);
-    }
-  });
+    });
 }
 
 function appendInteractionLog(payload) {
@@ -71,6 +77,7 @@ function appendSystemErrorLog(payload) {
 function interactionLogger(req, res, next) {
   const startedAt = Date.now();
   let responseBody;
+  let isLogged = false;
 
   const originalJson = res.json.bind(res);
   const originalSend = res.send.bind(res);
@@ -87,7 +94,13 @@ function interactionLogger(req, res, next) {
     return originalSend(body);
   };
 
-  res.on('finish', () => {
+  const writeLog = () => {
+    if (isLogged) return;
+    isLogged = true;
+
+    res.removeListener('finish', writeLog);
+    res.removeListener('close', writeLog);
+
     const logPayload = {
       timestamp: new Date().toISOString(),
       type: 'api_interaction',
@@ -115,7 +128,10 @@ function interactionLogger(req, res, next) {
         response: responseBody,
       });
     }
-  });
+  };
+
+  res.once('finish', writeLog);
+  res.once('close', writeLog);
 
   next();
 }
