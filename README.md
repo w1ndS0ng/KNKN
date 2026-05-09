@@ -88,6 +88,7 @@ KNKN/
 │   ├── database/
 │   │   ├── schema.sql
 │   │   └── seed.sql
+│   ├── logs/               # API interaction logs + system error logs
 │   └── uploads/            # Gitignored – served as static files
 ├── frontend/
 │   ├── src/
@@ -97,6 +98,10 @@ KNKN/
 │   └── nginx.conf          # Production nginx config (Docker)
 └── docker-compose.yml
 ```
+
+## Runtime Logs
+- `backend/logs/api-interactions.txt`: Ghi lại request/response của API khi người dùng tương tác từ frontend.
+- `backend/logs/system-errors.txt`: Ghi lại các lỗi phản hồi (HTTP >= 400) và lỗi hệ thống chưa xử lý.
 
 ## Replacing the Mock Blockchain
 Edit `backend/src/services/blockchainService.js` — the two functions (`verifyToken`, `mintNFT`) have the same interface as a real Web3/ethers.js implementation.

@@ -8,6 +8,7 @@ const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
 const fs = require('fs');
+const { interactionLogger, appendSystemErrorLog, ensureLogFiles } = require('./services/logService');
 
 const artifactRoutes = require('./routes/artifactRoutes');
 const memoryRoutes = require('./routes/memoryRoutes');
@@ -41,6 +42,7 @@ io.on('connection', (socket) => {
 // Ensure uploads directory exists
 const uploadDir = path.resolve(process.env.UPLOAD_DIR || './uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
+ensureLogFiles();
 
 // Middleware
 app.use(cors({
@@ -49,6 +51,7 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(interactionLogger);
 
 // Rate limiting
 const apiLimiter = rateLimit({
@@ -89,6 +92,14 @@ app.use((req, res) => {
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   console.error('[ERROR]', err.message, err.stack);
+  appendSystemErrorLog({
+    timestamp: new Date().toISOString(),
+    type: 'unhandled_error',
+    route: `${req.method} ${req.originalUrl}`,
+    userId: req.user?.id || null,
+    message: err.message,
+    stack: err.stack,
+  });
 
   if (err.code === 'LIMIT_FILE_SIZE') {
     return res.status(413).json({ error: 'File quá lớn. Giới hạn 50MB mỗi file.' });
