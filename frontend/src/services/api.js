@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
+const FILE_UPLOAD_TIMEOUT_SECONDS = 120
 
 const api = axios.create({
   baseURL: API_URL,
@@ -32,7 +33,7 @@ export const claimArtifact = (tokenId, payload) =>
 export const uploadMemories = (tokenId, formData) =>
   api
     .post(`/api/memories/${tokenId}/upload`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: FILE_UPLOAD_TIMEOUT_SECONDS * 1000,
     })
     .then((r) => r.data)
 
@@ -45,7 +46,7 @@ export const getSharedMemories = (tokenId) =>
 export const updateMemory = (memoryId, formData) =>
   api
     .put(`/api/memories/${memoryId}`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: FILE_UPLOAD_TIMEOUT_SECONDS * 1000,
     })
     .then((r) => r.data)
 
